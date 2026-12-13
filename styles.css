@@ -116,7 +116,7 @@ svg {
 }
 
 /* ===========================
-   HEADER
+   HEADER (ADAPTIVE: TWILIGHT GLASS ON COVER / WASHI ON MAP)
    =========================== */
 .site-header {
   position: relative;
@@ -127,9 +127,53 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: rgba(243, 237, 224, 0.92);
+  background: rgba(243, 237, 224, 0.94);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(18px);
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+body:not(.journey-open) .site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(18, 29, 46, 0.38);
+  border-bottom-color: rgba(248, 241, 228, 0.14);
+  color: #f7f1e5;
+}
+body:not(.journey-open) .brand-wordmark,
+body:not(.journey-open) .header-center {
+  color: #f7f1e5;
+}
+body:not(.journey-open) .brand-sun {
+  background: radial-gradient(circle at 38% 36%, #ff7947 0%, #ea562d 68%, #c73c1f 100%);
+  box-shadow: 0 0 14px rgba(238, 92, 48, 0.45), 0 0 0 4px rgba(240, 110, 62, 0.16);
+}
+body:not(.journey-open) .brand-edition {
+  border-left-color: rgba(248, 241, 228, 0.24);
+  color: rgba(245, 238, 225, 0.72);
+}
+body:not(.journey-open) .header-route i {
+  color: #f08952;
+}
+body:not(.journey-open) .header-divider {
+  background: rgba(248, 241, 228, 0.24);
+}
+body:not(.journey-open) .header-season {
+  color: rgba(245, 238, 225, 0.72);
+}
+body:not(.journey-open) .text-button,
+body:not(.journey-open) .github-link {
+  border-color: rgba(248, 241, 228, 0.26);
+  background: rgba(18, 29, 46, 0.36);
+  color: #f7f1e5;
+}
+body:not(.journey-open) .text-button:hover,
+body:not(.journey-open) .github-link:hover {
+  background: #f7f1e5;
+  color: #16232e;
+  border-color: #f7f1e5;
 }
 
 .brand {
@@ -247,25 +291,26 @@ svg {
 }
 
 /* ===========================
-   POSTER HERO (SHIN-HANGA COVER)
+   POSTER HERO (TWILIGHT JAPAN PANORAMA)
    =========================== */
 main { padding: 0; }
 
 .poster-hero {
   position: relative;
-  height: calc(100svh - var(--header-h));
-  min-height: 580px;
+  height: 100svh;
+  min-height: 600px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(24px, 3.2vh, 42px) var(--gutter) clamp(24px, 3.2vh, 38px);
+  padding: calc(var(--header-h) + clamp(20px, 3vh, 36px)) var(--gutter) clamp(22px, 3vh, 34px);
   overflow: hidden;
   isolation: isolate;
   cursor: pointer;
-  background: var(--paper);
+  background: #1a273c;
+  color: #f7f1e5;
 }
 .poster-hero:focus-visible {
-  outline: 2px solid var(--red);
+  outline: 2px solid #f06d42;
   outline-offset: -6px;
 }
 
@@ -277,45 +322,43 @@ main { padding: 0; }
   overflow: hidden;
 }
 
-.hero-woodblock {
+.hero-photo {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: 50% 52%;
   display: block;
-  stroke: none;
-  fill: none;
+  transform: scale(1.015);
+  animation: dusk-breathe 26s ease-in-out infinite alternate;
 }
 
-.woodblock-sun {
-  transform-origin: 1115px 300px;
-  animation: sun-rise 1.25s var(--ease) both;
+@keyframes dusk-breathe {
+  from { transform: scale(1.01) translate3d(0, 0, 0); }
+  to { transform: scale(1.045) translate3d(-0.5%, -0.4%, 0); }
 }
 
-.rail-spark {
-  animation: rail-pulse 3.8s ease-in-out infinite;
-}
-
-@keyframes sun-rise {
-  from { opacity: 0; transform: scale(0.82) translateY(28px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes rail-pulse {
-  0%, 100% { opacity: 0.72; }
-  50% { opacity: 1; }
+/* Surgical directional scrims: anchor upper-left sky title & bottom bar while keeping every landmark vivid */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 56% 42% at 22% 18%, rgba(16, 27, 45, 0.54) 0%, rgba(16, 27, 45, 0.16) 62%, transparent 100%),
+    linear-gradient(to bottom, rgba(14, 24, 40, 0.45) 0%, rgba(14, 24, 40, 0.08) 18%, transparent 32%),
+    linear-gradient(to top, rgba(10, 17, 29, 0.9) 0%, rgba(10, 17, 29, 0.54) 14%, rgba(10, 17, 29, 0.12) 26%, transparent 38%);
 }
 
 @keyframes title-fade {
-  from { opacity: 0; transform: translateY(22px); }
+  from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .hero-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.36;
-  background-image: radial-gradient(rgba(22, 35, 46, 0.14) 0.55px, transparent 0.65px);
-  background-size: 5px 5px;
-  mix-blend-mode: multiply;
+  opacity: 0.14;
+  background-image: radial-gradient(rgba(248, 242, 230, 0.22) 0.5px, transparent 0.6px);
+  background-size: 4px 4px;
+  mix-blend-mode: overlay;
 }
 
 .hero-top-meta {
@@ -330,18 +373,19 @@ main { padding: 0; }
 .hero-coordinate {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
+  text-shadow: 0 2px 14px rgba(10, 18, 30, 0.6);
 }
 .meta-coords {
   font-family: var(--latin);
   font-style: italic;
   font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--ink);
+  letter-spacing: 0.13em;
+  color: rgba(248, 242, 230, 0.92);
 }
 .meta-coords i {
   font-style: normal;
-  color: var(--red);
+  color: #f08850;
   margin: 0 5px;
 }
 .hero-coordinate small {
@@ -349,148 +393,140 @@ main { padding: 0; }
   font-style: italic;
   font-size: 10px;
   letter-spacing: 0.18em;
-  color: var(--muted);
+  color: rgba(240, 232, 218, 0.72);
 }
 
+/* Positioned in the open twilight sky between Tokyo Tower and Tokyo Skytree */
 .hero-vertical {
+  position: absolute;
+  top: 0;
+  right: clamp(104px, 9.8vw, 148px);
+  height: max-content;
   writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  color: var(--ink);
+  gap: 8px;
+  color: #f8f2e6;
   font-family: var(--serif);
-  font-size: clamp(16px, 1.55vw, 22px);
+  font-size: clamp(14px, 1.2vw, 17px);
   font-weight: 700;
-  letter-spacing: 0.3em;
-  text-shadow: 0 1px 16px rgba(243, 237, 224, 0.72);
+  letter-spacing: 0.24em;
+  line-height: 1.4;
+  text-shadow: 0 2px 20px rgba(10, 18, 32, 0.72);
+}
+.hero-vertical span,
+.hero-vertical small {
+  white-space: nowrap;
 }
 .hero-vertical small {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 400;
-  letter-spacing: 0.24em;
-  color: var(--ink-soft);
+  letter-spacing: 0.22em;
+  color: rgba(248, 242, 230, 0.8);
 }
 
+/* Title nestled cleanly inside the open upper-left blue-hour sky above Kyoto Tower & Yasaka Pagoda */
 .hero-stage {
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  margin-top: auto;
-  margin-bottom: clamp(72px, 11.5vh, 138px);
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin-top: clamp(18px, 3vh, 36px);
+  margin-bottom: auto;
 }
 
 .hero-copy {
   position: relative;
-  animation: title-fade 0.9s 0.08s var(--ease) both;
+  animation: title-fade 0.85s 0.05s var(--ease) both;
 }
 
 .hero-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  margin: 0 0 16px 4px;
+  gap: 12px;
+  margin: 0 0 10px 3px;
   font-family: var(--latin);
   font-style: italic;
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.22em;
-  color: var(--ink-soft);
+  color: rgba(246, 238, 224, 0.86);
+  text-shadow: 0 2px 14px rgba(10, 18, 30, 0.6);
 }
 .hero-eyebrow i {
   display: block;
-  width: 28px;
+  width: 24px;
   height: 1px;
-  background: var(--red);
+  background: #f07b47;
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 h1 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 700;
-  font-size: clamp(86px, 11.8vw, 194px);
-  line-height: 0.95;
-  letter-spacing: -0.055em;
-  color: var(--ink);
-  text-shadow: 0 10px 36px rgba(243, 237, 224, 0.52);
+  font-size: clamp(54px, 6.2vw, 94px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #faf4e8;
+  text-shadow: 0 6px 32px rgba(11, 20, 35, 0.56), 0 2px 8px rgba(11, 20, 35, 0.35);
 }
-h1 > span { display: block; }
-h1 > span:last-child { margin-left: 0.34em; }
-.hero-period { color: var(--red); }
-
-.hero-japanese {
-  display: inline-block;
-  margin-top: 14px;
-  margin-left: 4px;
-  padding: 4px 12px 4px 10px;
-  border-radius: 999px;
-  background: rgba(243, 237, 224, 0.78);
-  backdrop-filter: blur(6px);
-  font-family: var(--serif);
-  font-size: clamp(13px, 1.1vw, 16px);
-  font-weight: 700;
-  letter-spacing: 0.36em;
-  color: var(--ink);
-}
-
-.hero-side-stamp {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 18px;
-  padding-bottom: 12px;
+.hero-period {
+  color: #f26338;
+  text-shadow: 0 0 22px rgba(242, 99, 56, 0.45);
 }
 
 .hero-seal {
-  width: 50px;
-  height: 68px;
+  width: 36px;
+  height: 48px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border: 1.8px solid rgba(200, 62, 43, 0.9);
+  gap: 1px;
+  border: 1.4px solid rgba(240, 102, 58, 0.86);
   border-radius: 4px;
-  background: rgba(250, 246, 237, 0.82);
-  color: var(--red);
+  background: rgba(18, 29, 46, 0.42);
+  backdrop-filter: blur(8px);
+  color: #ff855c;
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: 0.08em;
   writing-mode: vertical-rl;
-  transform: rotate(-5deg);
-  box-shadow: 0 6px 20px rgba(22, 35, 46, 0.14);
+  transform: rotate(-4deg);
+  box-shadow: 0 6px 20px rgba(10, 18, 30, 0.32);
 }
 .hero-seal small {
-  font-size: 9px;
+  font-size: 7.5px;
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
 }
 
-.hero-stamp {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #f6f1e6;
-  text-shadow: 0 4px 20px rgba(15, 25, 34, 0.45);
-}
-.hero-stamp > span {
-  font-family: var(--latin);
-  font-style: italic;
-  font-size: clamp(58px, 6.2vw, 96px);
-  line-height: 0.82;
-  letter-spacing: -0.04em;
-}
-.hero-stamp small {
-  font-family: var(--latin);
-  font-style: italic;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  line-height: 1.5;
-  color: rgba(246, 241, 230, 0.82);
+.hero-japanese {
+  display: inline-block;
+  margin-top: 12px;
+  margin-left: 3px;
+  padding: 5px 14px 5px 12px;
+  border: 1px solid rgba(248, 241, 228, 0.22);
+  border-radius: 999px;
+  background: rgba(18, 29, 46, 0.44);
+  backdrop-filter: blur(10px);
+  font-family: var(--serif);
+  font-size: clamp(12px, 1vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  color: rgba(250, 244, 232, 0.94);
 }
 
 .hero-bottom {
@@ -500,49 +536,82 @@ h1 > span:last-child { margin-left: 0.34em; }
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(246, 241, 230, 0.24);
-  color: #f5f0e5;
+  padding-top: 16px;
+  border-top: 1px solid rgba(248, 241, 228, 0.2);
+  color: #f6f0e4;
 }
 
-.hero-bottom > p {
+.hero-bottom-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 18px;
+  border-right: 1px solid rgba(248, 241, 228, 0.22);
+  color: #faf4e8;
+}
+.hero-stamp > span {
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: clamp(32px, 3vw, 44px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: #f6b27e;
+}
+.hero-stamp small {
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  line-height: 1.45;
+  color: rgba(248, 241, 228, 0.78);
+}
+
+.hero-bottom-left > p {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   letter-spacing: 0.12em;
-  color: rgba(246, 241, 230, 0.92);
+  color: rgba(250, 244, 232, 0.92);
+  text-shadow: 0 2px 12px rgba(10, 17, 29, 0.65);
 }
 
 .hero-city-list {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   font-family: var(--serif);
   font-size: 12px;
   letter-spacing: 0.16em;
-  color: rgba(246, 241, 230, 0.88);
+  color: rgba(248, 241, 228, 0.88);
+  text-shadow: 0 2px 12px rgba(10, 17, 29, 0.65);
 }
 .hero-city-list i {
   display: block;
-  width: 14px;
+  width: 12px;
   height: 1px;
-  background: rgba(243, 214, 164, 0.55);
+  background: rgba(242, 165, 108, 0.62);
 }
 
 .explore-link {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 15px;
   padding: 12px 22px;
-  border: 1px solid rgba(250, 246, 237, 0.72);
+  border: 1px solid rgba(250, 244, 232, 0.75);
   border-radius: 999px;
-  background: var(--paper-light);
-  color: var(--ink);
+  background: rgba(250, 244, 232, 0.94);
+  color: #16232e;
   font-family: var(--serif);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
-  box-shadow: 0 10px 28px rgba(12, 22, 31, 0.3);
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  box-shadow: 0 10px 30px rgba(10, 17, 29, 0.42);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 .explore-link svg {
   width: 16px;
@@ -550,9 +619,10 @@ h1 > span:last-child { margin-left: 0.34em; }
   transition: transform 0.25s var(--ease);
 }
 .explore-link:hover {
-  background: var(--red);
-  color: var(--paper-light);
-  border-color: var(--red);
+  background: #e85830;
+  color: #faf4e8;
+  border-color: #e85830;
+  box-shadow: 0 12px 32px rgba(232, 88, 48, 0.42);
   transform: translateY(-2px);
 }
 .explore-link:hover svg {
@@ -1897,30 +1967,41 @@ h1 > span:last-child { margin-left: 0.34em; }
   .github-link { width: 32px; height: 32px; }
 
   .poster-hero {
-    min-height: 520px;
-    padding: 20px 18px 22px;
+    min-height: 540px;
+    padding: calc(var(--header-h) + 18px) 18px 22px;
+  }
+  .hero-photo {
+    object-position: 56% 50%;
+  }
+  .hero-stage {
+    margin-top: 22px;
   }
   .hero-vertical {
-    font-size: 14px;
-    letter-spacing: 0.22em;
+    right: 0;
+    font-size: 13px;
+    letter-spacing: 0.2em;
   }
-  .hero-vertical small { display: none; }
+  .hero-vertical small,
+  .hero-seal { display: none; }
   h1 {
-    font-size: clamp(74px, 21vw, 108px);
+    font-size: clamp(46px, 14vw, 66px);
   }
   .hero-eyebrow {
     font-size: 9.5px;
     gap: 8px;
   }
-  .hero-side-stamp {
-    display: none;
-  }
   .hero-bottom {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 12px;
   }
-  .hero-bottom > p { font-size: 12.5px; }
+  .hero-bottom-left {
+    gap: 12px;
+  }
+  .hero-stamp {
+    padding-right: 12px;
+  }
+  .hero-bottom-left > p { font-size: 12px; }
   .explore-link {
     width: 100%;
     justify-content: space-between;

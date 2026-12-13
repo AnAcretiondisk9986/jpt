@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4efe4" />
+    <meta name="theme-color" content="#1a283d" />
     <meta name="description" content="冬、東へ。2027年1月18日至26日，大阪进东京出的日本9天8晚旅行计划。" />
     <title>冬、東へ。｜JPT 2027</title>
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+    <link rel="preload" as="image" href="./assets/cover-japan-dusk.jpg" />
     <link href="./assets/maplibre-gl.css" rel="stylesheet" />
     <link rel="preload" href="./assets/fonts/anthropic-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/biz-udpmincho-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/biz-udpmincho-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261213art2" />
+    <link rel="stylesheet" href="./styles.css?v=20261213dusk3" />
   </head>
   <body>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -57,92 +58,10 @@
 
     <main>
       <section class="poster-hero" id="welcome" aria-labelledby="trip-title" tabindex="0" aria-label="旅程を開く">
-        <!-- Layered Shin-hanga Woodblock Landscape Artwork -->
+        <!-- Dusk Japan Panorama Background -->
         <div class="hero-artwork" aria-hidden="true">
-          <svg class="hero-woodblock" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="sky-wash" x1="0" y1="0" x2="0.85" y2="1">
-                <stop offset="0%" stop-color="#f6f1e6" />
-                <stop offset="52%" stop-color="#efe7d6" />
-                <stop offset="100%" stop-color="#e3dccb" />
-              </linearGradient>
-              <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#d4452e" stop-opacity="0.96" />
-                <stop offset="68%" stop-color="#c93c28" stop-opacity="0.92" />
-                <stop offset="100%" stop-color="#b83220" stop-opacity="0.88" />
-              </radialGradient>
-              <radialGradient id="sun-aura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#df7a56" stop-opacity="0.28" />
-                <stop offset="55%" stop-color="#d99a74" stop-opacity="0.1" />
-                <stop offset="100%" stop-color="#d99a74" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="ridge-far" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#9fb4bc" stop-opacity="0.52" />
-                <stop offset="100%" stop-color="#c9d5d6" stop-opacity="0.25" />
-              </linearGradient>
-              <linearGradient id="fuji-body" x1="0.35" y1="0" x2="0.65" y2="1">
-                <stop offset="0%" stop-color="#4e6a7c" />
-                <stop offset="48%" stop-color="#2e485a" />
-                <stop offset="100%" stop-color="#1f3444" />
-              </linearGradient>
-              <linearGradient id="ridge-mid" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#355264" stop-opacity="0.9" />
-                <stop offset="100%" stop-color="#1e3342" stop-opacity="0.95" />
-              </linearGradient>
-              <linearGradient id="ridge-front" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#172733" />
-                <stop offset="100%" stop-color="#213847" />
-              </linearGradient>
-              <linearGradient id="mist-band" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#f4efe4" stop-opacity="0" />
-                <stop offset="32%" stop-color="#f4efe4" stop-opacity="0.65" />
-                <stop offset="72%" stop-color="#f4efe4" stop-opacity="0.55" />
-                <stop offset="100%" stop-color="#f4efe4" stop-opacity="0" />
-              </linearGradient>
-              <linearGradient id="rail-gold" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#d4a462" stop-opacity="0" />
-                <stop offset="28%" stop-color="#e3b677" stop-opacity="0.95" />
-                <stop offset="72%" stop-color="#f3d6a4" stop-opacity="0.95" />
-                <stop offset="100%" stop-color="#d4a462" stop-opacity="0" />
-              </linearGradient>
-              <pattern id="woodblock-lines" width="12" height="7" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="3.5" x2="12" y2="3.5" stroke="#16202a" stroke-opacity="0.065" stroke-width="0.7" />
-              </pattern>
-            </defs>
-
-            <rect width="1600" height="900" fill="url(#sky-wash)" />
-
-            <!-- Subtle woodblock fine horizontal engraving bands in upper-right sky -->
-            <path d="M740 0 L1600 0 L1600 540 L940 430 Z" fill="url(#woodblock-lines)" />
-
-            <!-- Atmospheric Sun Aura & Concentric Celestial Rings -->
-            <circle cx="1115" cy="300" r="340" fill="url(#sun-aura)" />
-            <circle cx="1115" cy="300" r="248" fill="none" stroke="#c83e2b" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 7" />
-            <circle cx="1115" cy="300" r="206" fill="none" stroke="#16202a" stroke-opacity="0.11" stroke-width="0.8" />
-            <circle cx="1115" cy="300" r="168" fill="url(#sun-glow)" class="woodblock-sun" />
-
-            <!-- Far Winter Mist Peaks -->
-            <path d="M-20 650 Q210 565 420 612 T840 582 T1260 548 T1620 595 L1620 900 L-20 900 Z" fill="url(#ridge-far)" />
-
-            <!-- Mt. Fuji Silhouette with Snow Crown -->
-            <path d="M720 695 C875 635 975 515 1046 410 L1098 410 C1168 515 1272 632 1435 695 Z" fill="url(#fuji-body)" />
-            <path d="M1046 410 L1098 410 C1120 444 1143 475 1170 503 C1148 495 1138 514 1120 500 C1105 516 1089 496 1072 511 C1054 494 1039 512 1020 498 C1007 506 994 498 976 504 C1003 474 1026 443 1046 410 Z" fill="#f7f3ea" fill-opacity="0.96" />
-
-            <!-- Mid Layered Mountain Ridges -->
-            <path d="M-20 715 C140 650 285 670 430 625 C575 580 680 652 840 645 C1015 638 1135 588 1295 628 C1420 660 1515 620 1620 648 L1620 900 L-20 900 Z" fill="url(#ridge-mid)" />
-
-            <!-- Floating Winter Mist Ribbon -->
-            <ellipse cx="940" cy="680" rx="640" ry="38" fill="url(#mist-band)" />
-
-            <!-- Foreground Sumi-Indigo Ridge -->
-            <path d="M-20 765 C220 718 410 748 640 726 C875 704 1075 748 1310 718 C1440 701 1530 722 1620 706 L1620 900 L-20 900 Z" fill="url(#ridge-front)" />
-
-            <!-- Eastward Shinkansen Light Arc -->
-            <path d="M110 768 Q790 692 1510 732" fill="none" stroke="url(#rail-gold)" stroke-width="1.6" />
-            <path d="M160 778 Q800 706 1490 742" fill="none" stroke="#f3d6a4" stroke-opacity="0.28" stroke-width="0.7" stroke-dasharray="6 9" />
-            <circle cx="1055" cy="722" r="4.5" fill="#f7e2be" class="rail-spark" />
-            <circle cx="1055" cy="722" r="13" fill="#e6b06c" fill-opacity="0.24" class="rail-spark" />
-          </svg>
+          <img class="hero-photo" src="./assets/cover-japan-dusk.jpg" alt="" decoding="async" fetchpriority="high" />
+          <div class="hero-scrim"></div>
           <div class="hero-grain"></div>
         </div>
 
@@ -153,7 +72,7 @@
           </div>
           <div class="hero-vertical" lang="ja">
             <span>冬の列車で、東へ。</span>
-            <small>二〇二七年一月十八日 — 二十六日</small>
+            <small>二〇二七年一月</small>
           </div>
         </div>
 
@@ -164,24 +83,22 @@
               <i></i>
               <span>09 DAYS · 08 NIGHTS</span>
             </p>
-            <h1 id="trip-title" lang="ja">
-              <span>冬、</span>
-              <span>東へ<span class="hero-period">。</span></span>
-            </h1>
-            <div class="hero-japanese" lang="ja">ふゆ、ひがしへ。</div>
-          </div>
-
-          <div class="hero-side-stamp" aria-hidden="true">
-            <div class="hero-seal" lang="ja"><span>冬旅</span><small>二七</small></div>
-            <div class="hero-stamp">
-              <span>09</span>
-              <small>DAYS<br />8 NIGHTS</small>
+            <div class="hero-title-row">
+              <h1 id="trip-title" lang="ja">冬、東へ<span class="hero-period">。</span></h1>
+              <div class="hero-seal" lang="ja" aria-hidden="true"><span>冬旅</span><small>二七</small></div>
             </div>
+            <div class="hero-japanese" lang="ja">ふゆ、ひがしへ。</div>
           </div>
         </div>
 
         <div class="hero-bottom">
-          <p lang="zh-CN" class="reading-copy">穿过城市的灯，驶入山野的冬。</p>
+          <div class="hero-bottom-left">
+            <div class="hero-stamp" aria-label="9日間8泊">
+              <span>09</span>
+              <small>DAYS<br />8 NIGHTS</small>
+            </div>
+            <p lang="zh-CN" class="reading-copy">穿过城市的灯，驶入山野的冬。</p>
+          </div>
           <div class="hero-city-list" aria-label="行程城市">
             <span>大阪</span><i></i>
             <span>京都</span><i></i>
