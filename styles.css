@@ -116,7 +116,7 @@ svg {
 }
 
 /* ===========================
-   HEADER (ADAPTIVE: TWILIGHT GLASS ON COVER / WASHI ON MAP)
+   HEADER (ADAPTIVE: SAPPHIRE CRYSTAL GLASS ON COVER / WASHI ON MAP)
    =========================== */
 .site-header {
   position: relative;
@@ -127,9 +127,9 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: rgba(243, 237, 224, 0.94);
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(18px);
+  background: rgba(248, 246, 240, 0.9);
+  border-bottom: 1px solid rgba(17, 33, 49, 0.12);
+  backdrop-filter: blur(20px);
   transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
 }
 
@@ -138,42 +138,36 @@ body:not(.journey-open) .site-header {
   top: 0;
   left: 0;
   right: 0;
-  background: rgba(18, 29, 46, 0.38);
-  border-bottom-color: rgba(248, 241, 228, 0.14);
-  color: #f7f1e5;
+  background: rgba(18, 49, 86, 0.36);
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+  color: #fff9ef;
 }
 body:not(.journey-open) .brand-wordmark,
 body:not(.journey-open) .header-center {
-  color: #f7f1e5;
+  color: #fff9ef;
 }
 body:not(.journey-open) .brand-sun {
-  background: radial-gradient(circle at 38% 36%, #ff7947 0%, #ea562d 68%, #c73c1f 100%);
-  box-shadow: 0 0 14px rgba(238, 92, 48, 0.45), 0 0 0 4px rgba(240, 110, 62, 0.16);
+  background: radial-gradient(circle at 38% 36%, #ff824d 0%, #ef4528 66%, #cf281d 100%);
+  box-shadow: 0 0 16px rgba(255, 102, 58, 0.55), 0 0 0 4px rgba(255, 130, 77, 0.2);
 }
 body:not(.journey-open) .brand-edition {
-  border-left-color: rgba(248, 241, 228, 0.24);
-  color: rgba(245, 238, 225, 0.72);
+  border-left-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 248, 236, 0.78);
 }
-body:not(.journey-open) .header-route i {
-  color: #f08952;
-}
-body:not(.journey-open) .header-divider {
-  background: rgba(248, 241, 228, 0.24);
-}
-body:not(.journey-open) .header-season {
-  color: rgba(245, 238, 225, 0.72);
-}
+body:not(.journey-open) .header-route i { color: #ffb27d; }
+body:not(.journey-open) .header-divider { background: rgba(255, 255, 255, 0.26); }
+body:not(.journey-open) .header-season { color: rgba(255, 248, 236, 0.78); }
 body:not(.journey-open) .text-button,
 body:not(.journey-open) .github-link {
-  border-color: rgba(248, 241, 228, 0.26);
-  background: rgba(18, 29, 46, 0.36);
-  color: #f7f1e5;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff9ef;
 }
 body:not(.journey-open) .text-button:hover,
 body:not(.journey-open) .github-link:hover {
-  background: #f7f1e5;
-  color: #16232e;
-  border-color: #f7f1e5;
+  background: #fff9ef;
+  color: #14365e;
+  border-color: #fff9ef;
 }
 
 .brand {
@@ -291,30 +285,30 @@ body:not(.journey-open) .github-link:hover {
 }
 
 /* ===========================
-   POSTER HERO (TWILIGHT JAPAN PANORAMA)
+   POSTER HERO (FULL-BLEED CRYSTALLINE LUMINOUS GRAPHIC POSTER)
    =========================== */
 main { padding: 0; }
 
 .poster-hero {
   position: relative;
   height: 100svh;
-  min-height: 600px;
+  min-height: 620px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--header-h) + clamp(20px, 3vh, 36px)) var(--gutter) clamp(22px, 3vh, 34px);
+  padding: calc(var(--header-h) + clamp(18px, 2.6vh, 30px)) var(--gutter) 0;
   overflow: hidden;
   isolation: isolate;
   cursor: pointer;
-  background: #1a273c;
-  color: #f7f1e5;
+  background: #143c6b;
+  color: #fff9ef;
 }
 .poster-hero:focus-visible {
-  outline: 2px solid #f06d42;
+  outline: 2px solid #ff7a4d;
   outline-offset: -6px;
 }
 
-.hero-artwork {
+.poster-canvas {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -322,48 +316,93 @@ main { padding: 0; }
   overflow: hidden;
 }
 
-.hero-photo {
+.poster-svg {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 52%;
   display: block;
-  transform: scale(1.015);
-  animation: dusk-breathe 26s ease-in-out infinite alternate;
+  stroke: none;
+  fill: none;
 }
 
-@keyframes dusk-breathe {
-  from { transform: scale(1.01) translate3d(0, 0, 0); }
-  to { transform: scale(1.045) translate3d(-0.5%, -0.4%, 0); }
-}
-
-/* Surgical directional scrims: anchor upper-left sky title & bottom bar while keeping every landmark vivid */
-.hero-scrim {
+.poster-particles {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 56% 42% at 22% 18%, rgba(16, 27, 45, 0.54) 0%, rgba(16, 27, 45, 0.16) 62%, transparent 100%),
-    linear-gradient(to bottom, rgba(14, 24, 40, 0.45) 0%, rgba(14, 24, 40, 0.08) 18%, transparent 32%),
-    linear-gradient(to top, rgba(10, 17, 29, 0.9) 0%, rgba(10, 17, 29, 0.54) 14%, rgba(10, 17, 29, 0.12) 26%, transparent 38%);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
+/* Calm poster entrance animations (mouse parallax removed) */
+.layer-sun {
+  animation: poster-sun-enter 0.95s var(--ease) both;
+}
+.layer-prism {
+  animation: poster-prism-enter 1s 0.06s var(--ease) both;
+}
+.layer-cranes {
+  animation: crane-glide 9s ease-in-out infinite alternate;
+}
+.layer-vector {
+  animation: poster-fade 0.85s 0.14s var(--ease) both;
+}
+
+@keyframes crane-glide {
+  from { transform: translate3d(-8px, 4px, 0); }
+  to { transform: translate3d(14px, -7px, 0); }
+}
+
+.poster-node circle {
+  transition: transform 0.25s var(--ease), fill 0.25s var(--ease), stroke 0.25s var(--ease);
+}
+.poster-node .node-halo {
+  transition: fill-opacity 0.25s var(--ease), r 0.25s var(--ease);
+}
+.poster-node.is-highlighted .node-halo {
+  fill-opacity: 0.44;
+  r: 23;
+}
+.poster-node.is-highlighted circle:nth-of-type(2) {
+  fill: #ff5b32;
+  stroke: #ffffff;
+}
+
+@keyframes poster-sun-enter {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes poster-prism-enter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes poster-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes title-fade {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.hero-grain {
+/* Luminous Printmaker Corner Crop Brackets */
+.poster-crop {
   position: absolute;
-  inset: 0;
-  opacity: 0.14;
-  background-image: radial-gradient(rgba(248, 242, 230, 0.22) 0.5px, transparent 0.6px);
-  background-size: 4px 4px;
-  mix-blend-mode: overlay;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: rgba(255, 255, 255, 0.42);
+  border-style: solid;
+  border-width: 0;
 }
+.poster-crop-tl { top: calc(var(--header-h) + 10px); left: 12px; border-top-width: 1.2px; border-left-width: 1.2px; }
+.poster-crop-tr { top: calc(var(--header-h) + 10px); right: 12px; border-top-width: 1.2px; border-right-width: 1.2px; }
+.poster-crop-bl { bottom: 88px; left: 12px; border-bottom-width: 1.2px; border-left-width: 1.2px; }
+.poster-crop-br { bottom: 88px; right: 12px; border-bottom-width: 1.2px; border-right-width: 1.2px; }
 
+/* Top Folio Bar */
 .hero-top-meta {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -374,68 +413,105 @@ main { padding: 0; }
   display: flex;
   flex-direction: column;
   gap: 4px;
-  text-shadow: 0 2px 14px rgba(10, 18, 30, 0.6);
+  text-shadow: 0 2px 14px rgba(10, 28, 52, 0.45);
+}
+.meta-folio {
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  color: #ffd0a6;
 }
 .meta-coords {
   font-family: var(--latin);
   font-style: italic;
-  font-size: 12px;
-  letter-spacing: 0.13em;
-  color: rgba(248, 242, 230, 0.92);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 250, 242, 0.94);
 }
 .meta-coords i {
   font-style: normal;
-  color: #f08850;
+  color: #ff9866;
   margin: 0 5px;
 }
-.hero-coordinate small {
-  font-family: var(--latin);
-  font-style: italic;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: rgba(240, 232, 218, 0.72);
+
+.hero-right-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
 }
 
-/* Positioned in the open twilight sky between Tokyo Tower and Tokyo Skytree */
+/* 4-Color Crystalline Palette Key (Translucent Frosted Glass) */
+.ink-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  background: rgba(20, 52, 90, 0.34);
+  backdrop-filter: blur(14px);
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: rgba(255, 250, 242, 0.92);
+  box-shadow: 0 6px 20px rgba(10, 28, 52, 0.18);
+}
+.ink-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ink-bar i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ink-chip);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+/* Vertical calligraphy positioned in clear open sky between Mt. Fuji & Skytree */
 .hero-vertical {
   position: absolute;
-  top: 0;
-  right: clamp(104px, 9.8vw, 148px);
-  height: max-content;
+  top: 40px;
+  right: clamp(112px, 10.5vw, 156px);
   writing-mode: vertical-rl;
   text-orientation: upright;
   white-space: nowrap;
+  height: max-content;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  color: #f8f2e6;
+  gap: 7px;
+  color: #fffbf4;
   font-family: var(--serif);
-  font-size: clamp(14px, 1.2vw, 17px);
+  font-size: clamp(14px, 1.25vw, 17.5px);
   font-weight: 700;
-  letter-spacing: 0.24em;
-  line-height: 1.4;
-  text-shadow: 0 2px 20px rgba(10, 18, 32, 0.72);
+  letter-spacing: 0.25em;
+  line-height: 1.45;
+  text-shadow: 0 2px 18px rgba(15, 42, 76, 0.55);
 }
 .hero-vertical span,
-.hero-vertical small {
-  white-space: nowrap;
-}
+.hero-vertical small { white-space: nowrap; }
 .hero-vertical small {
   font-size: 9.5px;
   font-weight: 400;
   letter-spacing: 0.22em;
-  color: rgba(248, 242, 230, 0.8);
+  color: rgba(255, 247, 234, 0.86);
 }
 
-/* Title nestled cleanly inside the open upper-left blue-hour sky above Kyoto Tower & Yasaka Pagoda */
+/* Center-Left Monumental Editorial Type floating cleanly in Sapphire Sky above Kansai Cluster */
 .hero-stage {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  margin-top: clamp(18px, 3vh, 36px);
+  margin-top: clamp(14px, 2.8vh, 32px);
   margin-bottom: auto;
 }
 
@@ -448,64 +524,89 @@ main { padding: 0; }
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 10px 3px;
+  margin: 0 0 10px 4px;
   font-family: var(--latin);
   font-style: italic;
   font-size: 11px;
   letter-spacing: 0.22em;
-  color: rgba(246, 238, 224, 0.86);
-  text-shadow: 0 2px 14px rgba(10, 18, 30, 0.6);
+  color: rgba(255, 246, 234, 0.9);
+  text-shadow: 0 2px 14px rgba(12, 34, 62, 0.45);
 }
 .hero-eyebrow i {
   display: block;
-  width: 24px;
-  height: 1px;
-  background: #f07b47;
+  width: 28px;
+  height: 1.2px;
+  background: #ff9c6e;
 }
 
-.hero-title-row {
+.hero-title-lockup {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: clamp(14px, 1.8vw, 24px);
 }
 
 h1 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 700;
-  font-size: clamp(54px, 6.2vw, 94px);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  color: #faf4e8;
-  text-shadow: 0 6px 32px rgba(11, 20, 35, 0.56), 0 2px 8px rgba(11, 20, 35, 0.35);
+  font-size: clamp(68px, 8.2vw, 134px);
+  line-height: 0.93;
+  letter-spacing: -0.05em;
+  color: #fffcf6;
+  text-shadow: 0 8px 34px rgba(14, 38, 70, 0.46), 0 2px 10px rgba(14, 38, 70, 0.28);
 }
+h1 > span { display: block; }
+h1 .title-line-2 { margin-left: 0.28em; }
 .hero-period {
-  color: #f26338;
-  text-shadow: 0 0 22px rgba(242, 99, 56, 0.45);
+  color: #ff6238;
+  text-shadow: 0 0 24px rgba(255, 98, 56, 0.55);
+}
+
+.hero-title-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.hero-japanese {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  padding: 10px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 999px;
+  background: rgba(20, 54, 92, 0.34);
+  backdrop-filter: blur(12px);
+  font-family: var(--serif);
+  font-size: clamp(11.5px, 0.95vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  color: #fffbf2;
 }
 
 .hero-seal {
   width: 36px;
   height: 48px;
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  border: 1.4px solid rgba(240, 102, 58, 0.86);
+  border: 1.6px solid rgba(255, 118, 78, 0.94);
   border-radius: 4px;
-  background: rgba(18, 29, 46, 0.42);
-  backdrop-filter: blur(8px);
-  color: #ff855c;
+  background: rgba(20, 48, 82, 0.42);
+  backdrop-filter: blur(10px);
+  color: #ff8e66;
   font-family: var(--serif);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: 0.08em;
   writing-mode: vertical-rl;
-  transform: rotate(-4deg);
-  box-shadow: 0 6px 20px rgba(10, 18, 30, 0.32);
+  transform: rotate(-5deg);
+  box-shadow: 0 6px 20px rgba(12, 32, 58, 0.26);
 }
 .hero-seal small {
   font-size: 7.5px;
@@ -513,22 +614,7 @@ h1 {
   letter-spacing: 0.1em;
 }
 
-.hero-japanese {
-  display: inline-block;
-  margin-top: 12px;
-  margin-left: 3px;
-  padding: 5px 14px 5px 12px;
-  border: 1px solid rgba(248, 241, 228, 0.22);
-  border-radius: 999px;
-  background: rgba(18, 29, 46, 0.44);
-  backdrop-filter: blur(10px);
-  font-family: var(--serif);
-  font-size: clamp(12px, 1vw, 14px);
-  font-weight: 400;
-  letter-spacing: 0.38em;
-  color: rgba(250, 244, 232, 0.94);
-}
-
+/* Frosted Deep-Sapphire Glass Bottom Poster Colophon */
 .hero-bottom {
   position: relative;
   z-index: 3;
@@ -536,82 +622,116 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(248, 241, 228, 0.2);
-  color: #f6f0e4;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 14px var(--gutter) clamp(16px, 2.2vh, 22px);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 32, 56, 0.56);
+  backdrop-filter: blur(22px);
+  color: #fffaf0;
 }
 
-.hero-bottom-left {
+.colophon-left {
   display: flex;
   align-items: center;
   gap: 18px;
 }
 
-.hero-stamp {
+.colophon-stamp {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding-right: 18px;
-  border-right: 1px solid rgba(248, 241, 228, 0.22);
-  color: #faf4e8;
+  border-right: 1px solid rgba(255, 255, 255, 0.24);
 }
-.hero-stamp > span {
+.colophon-stamp > span {
   font-family: var(--latin);
   font-style: italic;
   font-size: clamp(32px, 3vw, 44px);
-  line-height: 0.85;
+  line-height: 0.84;
   letter-spacing: -0.04em;
-  color: #f6b27e;
+  color: #ffc28e;
 }
-.hero-stamp small {
+.colophon-stamp small {
   font-family: var(--latin);
   font-style: italic;
   font-size: 9px;
   letter-spacing: 0.14em;
   line-height: 1.45;
-  color: rgba(248, 241, 228, 0.78);
+  color: rgba(255, 248, 236, 0.78);
 }
 
-.hero-bottom-left > p {
+.colophon-manifesto p {
   margin: 0;
   font-size: 13.5px;
+  font-weight: 400;
   letter-spacing: 0.12em;
-  color: rgba(250, 244, 232, 0.92);
-  text-shadow: 0 2px 12px rgba(10, 17, 29, 0.65);
+  color: #fffaf0;
+}
+.colophon-manifesto small {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 244, 228, 0.68);
 }
 
 .hero-city-list {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   font-family: var(--serif);
   font-size: 12px;
-  letter-spacing: 0.16em;
-  color: rgba(248, 241, 228, 0.88);
-  text-shadow: 0 2px 12px rgba(10, 17, 29, 0.65);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 250, 240, 0.92);
 }
 .hero-city-list i {
   display: block;
   width: 12px;
   height: 1px;
-  background: rgba(242, 165, 108, 0.62);
+  background: rgba(255, 186, 134, 0.56);
+}
+.city-chip {
+  position: relative;
+  padding: 4px 7px;
+  border-radius: 6px;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.city-chip:hover {
+  color: #ffbe8a;
+  background: rgba(255, 255, 255, 0.12);
 }
 
+/* Luminous Pearl-to-Vermilion Sculptural CTA */
 .explore-link {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: 15px;
-  padding: 12px 22px;
-  border: 1px solid rgba(250, 244, 232, 0.75);
+  gap: 18px;
+  padding: 12px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
   border-radius: 999px;
-  background: rgba(250, 244, 232, 0.94);
-  color: #16232e;
+  background: rgba(255, 250, 242, 0.95);
+  color: #133154;
   font-family: var(--serif);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
-  box-shadow: 0 10px 30px rgba(10, 17, 29, 0.42);
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  box-shadow: 0 10px 28px rgba(8, 22, 40, 0.34);
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), color 0.24s var(--ease), border-color 0.24s var(--ease);
+}
+.explore-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, #ff5e36, #df2d1e);
+  transform: translateX(-101%);
+  transition: transform 0.32s var(--ease);
 }
 .explore-link svg {
   width: 16px;
@@ -619,14 +739,16 @@ h1 {
   transition: transform 0.25s var(--ease);
 }
 .explore-link:hover {
-  background: #e85830;
-  color: #faf4e8;
-  border-color: #e85830;
-  box-shadow: 0 12px 32px rgba(232, 88, 48, 0.42);
+  color: #fffbf4;
+  border-color: #ff6e42;
   transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(235, 65, 38, 0.42);
+}
+.explore-link:hover::before {
+  transform: translateX(0);
 }
 .explore-link:hover svg {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
 /* ===========================
@@ -1912,6 +2034,13 @@ h1 {
   .overview-button {
     flex: 0 0 74px;
     font-size: 11px;
+    background: var(--paper-glass-strong);
+    box-shadow: 4px 0 12px rgba(22, 35, 46, 0.08);
+    position: relative;
+    z-index: 2;
+  }
+  .overview-button.is-active {
+    background: var(--ink);
   }
   .day-tabs {
     display: flex;
@@ -1942,7 +2071,7 @@ h1 {
 
   .stop-note-card {
     left: 12px;
-    bottom: 72px;
+    bottom: 92px;
     width: calc(100% - 24px);
     max-width: 380px;
     padding: 13px 15px 12px;
@@ -1950,12 +2079,12 @@ h1 {
 
   .itinerary-overlay {
     right: 12px;
-    bottom: 14px;
+    bottom: 34px;
     width: calc(100% - 24px);
     max-width: 390px;
   }
   .itinerary-panel {
-    max-height: 58svh;
+    max-height: 55svh;
   }
 }
 
@@ -1967,44 +2096,51 @@ h1 {
   .github-link { width: 32px; height: 32px; }
 
   .poster-hero {
-    min-height: 540px;
-    padding: calc(var(--header-h) + 18px) 18px 22px;
+    min-height: 560px;
+    padding: calc(var(--header-h) + 16px) 18px 0;
   }
-  .hero-photo {
-    object-position: 56% 50%;
-  }
+  .poster-crop-bl,
+  .poster-crop-br { bottom: 134px; }
+  .ink-bar,
+  .hero-vertical,
+  .hero-title-aside { display: none; }
   .hero-stage {
-    margin-top: 22px;
+    margin-top: 10px;
   }
-  .hero-vertical {
-    right: 0;
-    font-size: 13px;
-    letter-spacing: 0.2em;
-  }
-  .hero-vertical small,
-  .hero-seal { display: none; }
   h1 {
-    font-size: clamp(46px, 14vw, 66px);
+    font-size: clamp(58px, 16.5vw, 80px);
   }
   .hero-eyebrow {
-    font-size: 9.5px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
     gap: 8px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
+  .hero-eyebrow i { width: 16px; flex-shrink: 0; }
+  .colophon-left { gap: 12px; align-items: center; }
+  .colophon-stamp {
+    padding-right: 12px;
+    flex-shrink: 0;
+  }
+  .colophon-stamp small { white-space: nowrap; }
+  .colophon-manifesto p { font-size: 12.5px; }
+  .colophon-manifesto small { font-size: 8.5px; letter-spacing: 0.1em; }
   .hero-bottom {
+    margin: 0 -18px;
+    padding: 12px 18px 16px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 11px;
   }
-  .hero-bottom-left {
-    gap: 12px;
-  }
-  .hero-stamp {
-    padding-right: 12px;
-  }
-  .hero-bottom-left > p { font-size: 12px; }
   .explore-link {
     width: 100%;
     justify-content: space-between;
+  }
+  .trip-marker {
+    width: 14px;
+    height: 14px;
+    border-width: 1.5px;
   }
 
   .dialog-facts,

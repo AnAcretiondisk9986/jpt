@@ -681,10 +681,10 @@ function getMapPadding() {
   const legendOpen = !atlasLegend.classList.contains("is-collapsed");
 
   return {
-    top: isDesktop ? 112 : 88,
-    right: itineraryOpen && isDesktop ? Math.min(panelRect.width + 88, mapWidth * 0.46) : 96,
-    bottom: itineraryOpen && !isDesktop ? Math.min(panelRect.height + 80, window.innerHeight * 0.62) : 84,
-    left: isDesktop && legendOpen ? 256 : 56
+    top: isDesktop ? 112 : 112,
+    right: itineraryOpen && isDesktop ? Math.min(panelRect.width + 88, mapWidth * 0.46) : (isDesktop ? 96 : 56),
+    bottom: itineraryOpen && !isDesktop ? Math.min(panelRect.height + 92, window.innerHeight * 0.62) : (isDesktop ? 84 : 96),
+    left: isDesktop && legendOpen ? 256 : (isDesktop ? 56 : 24)
   };
 }
 
@@ -1151,15 +1151,148 @@ function showWelcome() {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-document.querySelector("#welcome").addEventListener("click", (event) => {
+const welcomePoster = document.querySelector("#welcome");
+
+welcomePoster.addEventListener("click", (event) => {
+  const cityChip = event.target.closest(".city-chip");
+  if (cityChip) {
+    event.stopPropagation();
+    const cityToRegion = {
+      osaka: "kansai",
+      kyoto: "kansai",
+      tokyo: "tokyo",
+      kamakura: "shonan",
+      kawaguchiko: "fuji",
+      hakone: "fuji"
+    };
+    const targetRegion = cityToRegion[cityChip.dataset.city];
+    enterJourney();
+    if (targetRegion) {
+      const jump = () => flyToRegion(targetRegion);
+      if (mapReady) jump();
+      else window.addEventListener("jpt-map-ready", jump, { once: true });
+    }
+    return;
+  }
   if (!event.target.closest("a") || event.target.closest(".explore-link")) enterJourney();
 });
-document.querySelector("#welcome").addEventListener("keydown", (event) => {
+welcomePoster.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     enterJourney();
   }
 });
+
+/* Sync bottom colophon city chips with poster SVG route nodes */
+document.querySelectorAll(".city-chip").forEach((chip) => {
+  const node = document.querySelector(`.poster-node[data-node="${chip.dataset.city}"]`);
+  if (!node) return;
+  chip.addEventListener("mouseenter", () => node.classList.add("is-highlighted"));
+  chip.addEventListener("mouseleave", () => node.classList.remove("is-highlighted"));
+});
+
+/* Sync responsive portrait SVG viewBox so mobile frames the FULL Sun + Mt. Fuji + Tokyo Tower + Shinkansen cleanly */
+(function syncPosterFraming() {
+  const svg = document.querySelector(".poster-svg");
+  if (!svg) return;
+  function updateViewBox() {
+    const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+    if (aspect < 0.72) {
+      // Portrait smartphone: frame FULL vermilion sun + FULL crystalline Mt. Fuji + Tokyo Tower + Shinkansen + sea waves
+      // with open radiant sapphire sky above for the title!
+      svg.setAttribute("viewBox", "670 -310 720 1320");
+    } else if (aspect < 1.15) {
+      // Tablet / square portrait
+      svg.setAttribute("viewBox", "320 -110 1120 1050");
+    } else {
+      // Desktop widescreen master panorama
+      svg.setAttribute("viewBox", "0 0 1600 900");
+    }
+  }
+  updateViewBox();
+  window.addEventListener("resize", updateViewBox);
+})();
+
+/* Live Crystalline Winter Snow & Sunlit Bokeh Atmosphere Canvas */
+(function initPosterParticles() {
+  const canvas = document.querySelector("#poster-particles");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let width = 0;
+  let height = 0;
+  let particles = [];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = canvas.clientWidth || window.innerWidth;
+    height = canvas.clientHeight || window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function seedParticles() {
+    const count = Math.min(68, Math.max(32, Math.round(width / 24)));
+    particles = Array.from({ length: count }, (_, i) => {
+      const isBokeh = i % 6 === 0;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: isBokeh ? 4.5 + Math.random() * 9.5 : 0.9 + Math.random() * 2.1,
+        vx: (isBokeh ? 0.14 : 0.25) + Math.random() * 0.35,
+        vy: (isBokeh ? 0.18 : 0.35) + Math.random() * 0.45,
+        alpha: isBokeh ? 0.08 + Math.random() * 0.12 : 0.36 + Math.random() * 0.48,
+        phase: Math.random() * Math.PI * 2,
+        isBokeh,
+        warm: Math.random() > 0.42
+      };
+    });
+  }
+
+  function drawFrame(time) {
+    if (!appEntered) {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        if (!reducedMotion) {
+          p.x += p.vx + Math.sin(time * 0.0007 + p.phase) * 0.22;
+          p.y += p.vy;
+          if (p.x > width + 20) p.x = -20;
+          if (p.y > height + 20) {
+            p.y = -20;
+            p.x = Math.random() * width;
+          }
+        }
+        const twinkle = 0.78 + 0.22 * Math.sin(time * 0.002 + p.phase);
+        const a = p.alpha * twinkle;
+        if (p.isBokeh) {
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          const rgb = p.warm ? "255, 232, 200" : "212, 244, 255";
+          grad.addColorStop(0, `rgba(${rgb}, ${a.toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(255, 252, 246, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    if (!reducedMotion) requestAnimationFrame(drawFrame);
+  }
+
+  resize();
+  seedParticles();
+  window.addEventListener("resize", () => {
+    resize();
+    seedParticles();
+  });
+  requestAnimationFrame(drawFrame);
+})();
 document.querySelector(".explore-link").addEventListener("click", (event) => {
   event.stopPropagation();
   enterJourney();
