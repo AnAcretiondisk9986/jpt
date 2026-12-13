@@ -153,10 +153,14 @@ function fitMap(dayId) {
   const coordinates = days.flatMap((day) => day.stops.map((stop) => stop.coords));
   const bounds = coordinates.reduce((box, coords) => box.extend(coords), new maplibregl.LngLatBounds(coordinates[0], coordinates[0]));
   const mapWidth = document.querySelector(".map-section").clientWidth;
-  const horizontalPadding = Math.min(75, mapWidth * .12);
+  const itineraryOpen = itineraryToggle.getAttribute("aria-expanded") === "true";
+  const panel = itineraryPanel.getBoundingClientRect();
+  const rightInset = itineraryOpen && window.innerWidth > 900 ? Math.min(panel.width + 64, mapWidth * .43) : 54;
+  const topInset = window.innerWidth > 900 ? 190 : 88;
+  const bottomInset = itineraryOpen && window.innerWidth <= 900 ? Math.min(panel.height + 88, window.innerHeight * .7) : 88;
   map.fitBounds(bounds, {
-    padding: { top: 90, right: horizontalPadding, bottom: 120, left: horizontalPadding },
-    maxZoom: dayId === "all" ? (mapWidth < 500 ? 4.3 : 7.8) : 12.8,
+    padding: { top: topInset, right: rightInset, bottom: bottomInset, left: 54 },
+    maxZoom: dayId === "all" ? (mapWidth < 500 ? 4.3 : 7.8) : 13.2,
     duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100
   });
 }
@@ -173,7 +177,7 @@ function updateMapVisibility() {
 }
 
 function markerScaleAtZoom() {
-  return 2 ** ((map.getZoom() - 11) / 8);
+  return Math.max(.88, Math.min(1.16, 1 + (map.getZoom() - 8) * .025));
 }
 
 function markerPopupOffset(scale) {
@@ -260,7 +264,8 @@ async function initializeMap() {
   new ResizeObserver(resizeMap).observe(document.querySelector("#journey-app"));
   window.addEventListener("resize", resizeMap);
   map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: "metric" }), "bottom-right");
+  map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }), "bottom-left");
+  map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: false }), "bottom-right");
   const mapContainer = map.getContainer();
   const resizeMarkers = () => {
     const scale = markerScaleAtZoom();
@@ -291,14 +296,14 @@ async function initializeMap() {
         type: "line",
         source: `route-${day.id}`,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#f8f7f1", "line-width": 7, "line-opacity": .9 }
+        paint: { "line-color": "#ffffff", "line-width": 10, "line-opacity": .96 }
       });
       map.addLayer({
         id: `route-${day.id}`,
         type: "line",
         source: `route-${day.id}`,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": day.color, "line-width": 3.5, "line-opacity": .95 }
+        paint: { "line-color": day.color, "line-width": 5, "line-opacity": .98 }
       });
     });
 
@@ -312,13 +317,20 @@ async function initializeMap() {
         const element = document.createElement("button");
         element.type = "button";
         element.className = "trip-marker";
-        element.textContent = stopIndex === 0 ? String(day.id) : `${day.id}.${stopIndex + 1}`;
+        const markerNumber = document.createElement("span");
+        markerNumber.className = "trip-marker-number";
+        markerNumber.textContent = String(day.id).padStart(2, "0");
+        const markerSequence = document.createElement("small");
+        markerSequence.className = "trip-marker-sequence";
+        markerSequence.textContent = String(stopIndex + 1);
+        element.dataset.label = stop.name;
         element.setAttribute("aria-label", `${day.id}日目 ${stop.jp}`);
         element.title = stop.name;
         element.addEventListener("click", (event) => {
           event.stopPropagation();
           revealStop(day.id, stopIndex);
         });
+        element.append(markerNumber, markerSequence);
         pin.appendChild(element);
         anchor.appendChild(pin);
         const marker = new maplibregl.Marker({ element: anchor, anchor: "center", subpixelPositioning: true }).setLngLat(stop.coords).addTo(map);
@@ -394,7 +406,7 @@ function showWelcome() {
 }
 
 document.querySelector("#welcome").addEventListener("click", (event) => {
-  if (!event.target.closest("a")) enterJourney();
+  if (!event.target.closest("a, button")) enterJourney();
 });
 document.querySelector("#welcome").addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
@@ -418,7 +430,10 @@ itineraryToggle.addEventListener("click", () => {
   const expanded = itineraryToggle.getAttribute("aria-expanded") !== "true";
   itineraryToggle.setAttribute("aria-expanded", String(expanded));
   itineraryPanel.hidden = !expanded;
-  requestAnimationFrame(() => map?.resize());
+  requestAnimationFrame(() => {
+    map?.resize();
+    if (mapReady) fitMap(selectedDay);
+  });
 });
 document.querySelector("#open-notes").addEventListener("click", () => notesDialog.showModal());
 document.querySelector("#close-notes").addEventListener("click", () => notesDialog.close());
