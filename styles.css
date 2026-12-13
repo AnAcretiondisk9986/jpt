@@ -127,7 +127,7 @@ h1 > span:last-child { margin-left: .42em; }
 .overview-symbol { color: var(--red); font-size: 31px; font-weight: 300; }
 .overview-button small { display: block; margin-top: 5px; font-size: 8px; letter-spacing: 1.2px; }
 .overview-button.is-active { background: var(--ink); color: var(--paper-light); }
-.day-tabs { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.day-tabs { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
 .day-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(5px, .7vw, 13px); min-width: 0; padding: 0 6px; border: 0; border-right: 1px solid var(--line); background: transparent; transition: color .2s, background .2s; }
 .day-tab::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--day-color); transform: scaleY(0); transform-origin: top; transition: transform .2s; }
 .day-tab:hover { background: #deded4; }

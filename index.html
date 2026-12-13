@@ -4,15 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#191a17" />
-    <meta name="description" content="冬、東へ。2027年の日本8日間。東京、秩父、鎌倉、京都、大阪を巡る旅の記録。" />
+    <meta name="description" content="冬、東へ。2027年1月18日至26日，大阪进东京出的日本9天8晚旅行计划。" />
     <title>冬、東へ。｜JPT 2027</title>
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
     <link href="./assets/maplibre-gl.css" rel="stylesheet" />
     <link rel="preload" href="./assets/fonts/anthropic-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/biz-udpmincho-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261126b" />
+    <link rel="stylesheet" href="./styles.css?v=20261213a" />
     <link rel="stylesheet" href="./editorial.css?v=20261125b" />
     <link rel="stylesheet" href="./experience.css?v=20261127a" />
+    <link rel="stylesheet" href="./winter-art.css?v=20261213b" />
   </head>
   <body>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -33,7 +34,7 @@
 
     <header class="site-header">
       <a class="brand" href="./" aria-label="JPT 旅の記録 ホーム"><span class="brand-sun"></span><strong>JPT</strong><span class="brand-edition">旅の記録<br />VOL. 001</span></a>
-      <p class="header-center">東京 <span>→</span> 大阪 <span class="header-season">/ WINTER 2027</span></p>
+      <p class="header-center">大阪 <span>→</span> 東京 <span class="header-season">/ WINTER 2027</span></p>
       <div class="header-actions">
         <button class="text-button" id="open-notes" type="button"><span>旅の前に</span><svg><use href="#icon-arrow-up-right"></use></svg></button>
         <a class="github-link" href="https://github.com/AnAcretiondisk9986/jpt" target="_blank" rel="noreferrer" aria-label="GitHubでソースを見る"><svg><use href="#icon-github"></use></svg></a>
@@ -44,27 +45,34 @@
       <section class="poster-hero" id="welcome" aria-labelledby="trip-title" tabindex="0" aria-label="旅程を開く">
         <div class="hero-sun" aria-hidden="true"></div>
         <div class="hero-lines" aria-hidden="true"></div>
-        <div class="hero-coordinate">35°41′N — 139°41′E<br /><span>START FROM TOKYO</span></div>
-        <div class="hero-vertical" lang="ja">冬の列車で、西へ。<small>二〇二七年一月</small></div>
+        <div class="winter-scene" aria-hidden="true"><span class="winter-moon"></span><span class="winter-ridge winter-ridge-back"></span><span class="winter-ridge winter-ridge-front"></span><span class="winter-rail"></span><span class="winter-train">東</span><span class="winter-snow winter-snow-a"></span><span class="winter-snow winter-snow-b"></span></div>
+        <div class="hero-coordinate">34°26′N — 135°14′E<br /><span>START FROM OSAKA</span></div>
+        <div class="hero-vertical" lang="ja">冬の列車で、東へ。<small>二〇二七年一月</small></div>
         <div class="hero-orbit" aria-hidden="true"><span>東</span><i></i><small>東へ、冬を旅する</small></div>
         <div class="hero-flower" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="hero-route-note"><span>東京進 / 大阪出</span><strong>五つの街、八日間。</strong><small>自然・街並み・聖地</small></div>
+        <div class="hero-route-note"><span>大阪進 / 東京出</span><strong>九日間、八泊。</strong><small>街・古都・海・山</small></div>
         <div class="hero-copy">
-          <p class="hero-eyebrow"><span>8 DAYS IN JAPAN</span><span>19 JAN — 26 JAN 2027</span></p>
+          <p class="hero-eyebrow"><span>9 DAYS IN JAPAN</span><span>18 JAN — 26 JAN 2027</span></p>
           <h1 id="trip-title" lang="ja"><span>冬、</span><span>東へ<span class="hero-period">。</span></span></h1>
         <div class="hero-japanese" lang="ja">ふゆ、ひがしへ。</div>
         </div>
-        <div class="hero-stamp" aria-label="8日間7泊"><span>08</span><small>DAYS<br />7 NIGHTS</small></div>
+        <div class="hero-stamp" aria-label="9日間8泊"><span>09</span><small>DAYS<br />8 NIGHTS</small></div>
         <div class="hero-seal" aria-hidden="true">旅<br /><small>二〇二七</small></div>
         <div class="hero-bottom">
           <p lang="zh-CN" class="reading-copy">穿过城市的灯，驶入山野的冬。</p>
-          <div class="hero-city-list"><span>東京</span><i></i><span>秩父</span><i></i><span>鎌倉</span><i></i><span>京都</span><i></i><span>大阪</span></div>
+          <div class="hero-city-list"><span>大阪</span><i></i><span>京都</span><i></i><span>東京</span><i></i><span>鎌倉</span><i></i><span>箱根</span></div>
           <button class="explore-link" type="button" aria-label="全画面の旅程を開く"><span>旅を見る</span><svg><use href="#icon-arrow"></use></svg></button>
         </div>
         <div class="hero-outline" aria-hidden="true">JAPAN</div>
       </section>
 
       <div class="journey-app" id="journey-app" hidden>
+        <section class="trip-facts" aria-label="旅行概要">
+          <div><span>TRAVEL DATES</span><strong>2027.01.18 — 01.26</strong></div>
+          <div><span>ROUTE</span><strong>大阪 → 京都 → 东京</strong></div>
+          <div><span>TRAVELERS</span><strong>2 人 · 9 天 8 晚</strong></div>
+          <div class="trip-manifesto"><span>STAY / VISA</span><strong>酒店待订 · 签证办理中</strong></div>
+        </section>
         <section class="map-section" aria-label="旅のベクトル地図">
           <div id="map" role="application" aria-label="日本旅行インタラクティブ地図"></div>
           <div class="map-topbar">
@@ -94,21 +102,21 @@
     <dialog id="notes-dialog" class="notes-dialog">
       <div class="dialog-heading"><div><p class="eyebrow">BEFORE DEPARTURE</p><h2>出発前の確認</h2></div><button id="close-notes" class="icon-button" type="button" aria-label="閉じる"><svg><use href="#icon-close"></use></svg></button></div>
       <div class="notes-list">
-        <article><span>01</span><div><h3>班次与票价</h3><p>航班采用截图中的东航 MU575 / MU730，含税参考价 ¥2,793。铁路班次、票价及景区开放时间可能调整，购票前请查看官方信息。</p></div></article>
-        <article><span>02</span><div><h3>秩父的季节</h3><p>1 月适合看武甲山与长瀞溪谷的冬景。羊山公园芝樱通常在 4 月中旬至 5 月初开放，本次不作为花期景观安排。</p></div></article>
-        <article><span>03</span><div><h3>大阪医科药科大学</h3><p>高槻校区历史资料馆公开信息为工作日 09:30–16:00、免费、周末及假日闭馆，建议提前联系校方确认参观。这里是医学史与 Vories 建筑参观点，《白色巨塔》常见原型考证另涉及大阪大学医院旧址。</p></div></article>
-        <article><span>04</span><div><h3>下北泽巡礼礼仪</h3><p>避免周末拥挤时段，不阻塞通道，不影响居民与演出场地运营。SHELTER 内外拍摄请先遵循现场要求。</p></div></article>
+        <article><span>01</span><div><h3>签证与住宿</h3><p>签证办理中，预计 2026-12-23 前后出签。大阪 2 晚、京都 2 晚、东京 4 晚，酒店均为“待订”，出签后再预订。</p></div></article>
+        <article><span>02</span><div><h3>航班已确定</h3><p>去程 CA857（01-18，上海浦东 T2 → 大阪关西 T1）；回程 CA930（01-26，东京成田 T1 → 上海浦东 T2）。经济舱含餐，每人 2 件各 23 公斤免费托运行李。</p></div></article>
+        <article><span>03</span><div><h3>约价以官方为准</h3><p>页面交通价格均为大致参考价，统一使用“约”并以铁路、巴士与景区官方最新信息为准。预算中除已订机票外，其余项目为待订 / 预估，不编造精确总额。</p></div></article>
+        <article><span>04</span><div><h3>天气与巡礼</h3><p>01-24 出发前两天看天气预报决定河口湖或横滨。本次仅安排东京下北泽相关街区漫游，其他行程以城市、古都、海岸和山景为主。</p></div></article>
       </div>
       <div class="official-links">
-        <a href="https://www.gotokyo.org/en/spot/110/index.html" target="_blank" rel="noreferrer">下北沢公式ガイド<svg><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.seiburailway.jp/en/railway/limitedexpress/" target="_blank" rel="noreferrer">西武鉄道特急<svg><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.omp.ac.jp/trad/" target="_blank" rel="noreferrer">大学歴史資料館<svg><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.mino-park.jp/about/187/" target="_blank" rel="noreferrer">箕面公園遊歩道<svg><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.smart-ex.jp/" target="_blank" rel="noreferrer">SmartEX 新幹線予約<svg><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.odakyu.jp/" target="_blank" rel="noreferrer">小田急电铁・箱根<svg><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.nankai.co.jp/" target="_blank" rel="noreferrer">南海电铁<svg><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.jreast.co.jp/" target="_blank" rel="noreferrer">JR 东日本<svg><use href="#icon-arrow-up-right"></use></svg></a>
       </div>
     </dialog>
 
     <script src="./assets/maplibre-gl.min.js"></script>
-    <script src="./data.js?v=20261125b"></script>
-    <script src="./app.js?v=20261127a"></script>
+    <script src="./data.js?v=20261213a"></script>
+    <script src="./app.js?v=20261213a"></script>
   </body>
 </html>

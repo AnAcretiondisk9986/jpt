@@ -93,11 +93,11 @@ function renderOverview() {
   return `
     <section class="trip-summary">
       <p class="eyebrow">THE COMPLETE JOURNEY</p>
-      <h2>八日間、二つの風景。</h2>
-      <p lang="zh-CN">从东京街巷到关西山河，保留自然、人文与三场作品巡礼。点击任意一天，查看对应的地图和详细路线。</p>
+      <h2>九日間，一路向东。</h2>
+      <p lang="zh-CN">从大阪进、东京出，串起大阪、京都、东京与镰仓、河口湖 / 横滨、箱根三个一日游目的地。点击任意一天，查看对应路线。</p>
       <div class="trip-stats">
-        <div class="trip-stat"><strong>8</strong><span>日間</span></div>
-        <div class="trip-stat"><strong>5</strong><span>街と周辺</span></div>
+        <div class="trip-stat"><strong>9</strong><span>日間</span></div>
+        <div class="trip-stat"><strong>6</strong><span>城市与一日游</span></div>
         <div class="trip-stat"><strong>${stopCount}</strong><span>スポット</span></div>
       </div>
     </section>
