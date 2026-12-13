@@ -3,117 +3,381 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#191a17" />
+    <meta name="theme-color" content="#f4efe4" />
     <meta name="description" content="冬、東へ。2027年1月18日至26日，大阪进东京出的日本9天8晚旅行计划。" />
     <title>冬、東へ。｜JPT 2027</title>
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
     <link href="./assets/maplibre-gl.css" rel="stylesheet" />
     <link rel="preload" href="./assets/fonts/anthropic-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/biz-udpmincho-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/biz-udpmincho-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261213a" />
-    <link rel="stylesheet" href="./editorial.css?v=20261125b" />
-    <link rel="stylesheet" href="./experience.css?v=20261127a" />
-    <link rel="stylesheet" href="./winter-art.css?v=20261213b" />
-    <link rel="stylesheet" href="./red-cover.css?v=20261213e" />
+    <link rel="stylesheet" href="./styles.css?v=20261213art2" />
   </head>
   <body>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol>
       <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></symbol>
       <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
       <symbol id="icon-train" viewBox="0 0 24 24"><path d="M6 16V6c0-2 2-3 6-3s6 1 6 3v10c0 2-2 3-6 3s-6-1-6-3Z"/><path d="M6 10h12M9 19l-2 3m8-3 2 3M9 15h.01M15 15h.01"/></symbol>
       <symbol id="icon-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 21 4-7m5 7-3-6-2-4-4 3-2 4m6-7 3 4h4"/></symbol>
       <symbol id="icon-plane" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
       <symbol id="icon-bus" viewBox="0 0 24 24"><path d="M5 17V6c0-2 2-3 7-3s7 1 7 3v11c0 2-2 3-7 3s-7-1-7-3Z"/><path d="M5 10h14M8 20v2m8-2v2M8 16h.01M16 16h.01"/></symbol>
-      <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
       <symbol id="icon-notebook" viewBox="0 0 24 24"><path d="M5 4h14v16H7a2 2 0 0 1-2-2V4Zm0 13a2 2 0 0 1 2-2h12M9 8h6m-6 3h6"/></symbol>
       <symbol id="icon-location" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
       <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
       <symbol id="icon-github" viewBox="0 0 24 24"><path d="M15 22v-4c.1-1-.4-2-1-2.5 3 0 6-1.5 6-6a4.6 4.6 0 0 0-1.3-3.5A4.2 4.2 0 0 0 18.6 2S17.5 1.7 15 3.8a11 11 0 0 0-6 0C6.5 1.7 5.4 2 5.4 2a4.2 4.2 0 0 0-.1 4A4.6 4.6 0 0 0 4 9.5c0 4.5 3 6 6 6-.6.5-1 1.3-1 2.5v4"/><path d="M9 18c-3 .9-3-1.5-4-2"/></symbol>
     </svg>
 
     <header class="site-header">
-      <a class="brand" href="./" aria-label="JPT 旅の記録 ホーム"><span class="brand-sun"></span><strong>JPT</strong><span class="brand-edition">旅の記録<br />VOL. 001</span></a>
-      <p class="header-center">大阪 <span>→</span> 東京 <span class="header-season">/ WINTER 2027</span></p>
+      <a class="brand" href="./" aria-label="JPT 旅の記録 ホーム">
+        <span class="brand-sun" aria-hidden="true"></span>
+        <strong class="brand-wordmark">JPT</strong>
+        <span class="brand-edition">旅の記録<br />VOL. 001</span>
+      </a>
+      <p class="header-center">
+        <span class="header-route">大阪 <i>→</i> 京都 <i>→</i> 東京</span>
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="header-season">18 JAN — 26 JAN 2027 · 2名</span>
+      </p>
       <div class="header-actions">
-        <button class="text-button" id="open-notes" type="button"><span>旅の前に</span><svg><use href="#icon-arrow-up-right"></use></svg></button>
-        <a class="github-link" href="https://github.com/AnAcretiondisk9986/jpt" target="_blank" rel="noreferrer" aria-label="GitHubでソースを見る"><svg><use href="#icon-github"></use></svg></a>
+        <button class="text-button" id="open-notes" type="button">
+          <span>旅の前に</span>
+          <svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg>
+        </button>
+        <a class="github-link" href="https://github.com/AnAcretiondisk9986/jpt" target="_blank" rel="noreferrer" aria-label="GitHubでソースを見る">
+          <svg aria-hidden="true"><use href="#icon-github"></use></svg>
+        </a>
       </div>
     </header>
 
     <main>
       <section class="poster-hero" id="welcome" aria-labelledby="trip-title" tabindex="0" aria-label="旅程を開く">
-        <div class="hero-sun" aria-hidden="true"></div>
-        <div class="hero-lines" aria-hidden="true"></div>
-        <div class="hero-coordinate">34°26′N — 135°14′E<br /><span>START FROM OSAKA</span></div>
-        <div class="hero-vertical" lang="ja">冬の列車で、東へ。<small>二〇二七年一月</small></div>
-        <div class="hero-copy">
-          <p class="hero-eyebrow"><span>9 DAYS IN JAPAN</span><span>18 JAN — 26 JAN 2027</span></p>
-          <h1 id="trip-title" lang="ja"><span>冬、</span><span>東へ<span class="hero-period">。</span></span></h1>
-        <div class="hero-japanese" lang="ja">ふゆ、ひがしへ。</div>
+        <!-- Layered Shin-hanga Woodblock Landscape Artwork -->
+        <div class="hero-artwork" aria-hidden="true">
+          <svg class="hero-woodblock" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sky-wash" x1="0" y1="0" x2="0.85" y2="1">
+                <stop offset="0%" stop-color="#f6f1e6" />
+                <stop offset="52%" stop-color="#efe7d6" />
+                <stop offset="100%" stop-color="#e3dccb" />
+              </linearGradient>
+              <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#d4452e" stop-opacity="0.96" />
+                <stop offset="68%" stop-color="#c93c28" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#b83220" stop-opacity="0.88" />
+              </radialGradient>
+              <radialGradient id="sun-aura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#df7a56" stop-opacity="0.28" />
+                <stop offset="55%" stop-color="#d99a74" stop-opacity="0.1" />
+                <stop offset="100%" stop-color="#d99a74" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="ridge-far" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9fb4bc" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#c9d5d6" stop-opacity="0.25" />
+              </linearGradient>
+              <linearGradient id="fuji-body" x1="0.35" y1="0" x2="0.65" y2="1">
+                <stop offset="0%" stop-color="#4e6a7c" />
+                <stop offset="48%" stop-color="#2e485a" />
+                <stop offset="100%" stop-color="#1f3444" />
+              </linearGradient>
+              <linearGradient id="ridge-mid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#355264" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#1e3342" stop-opacity="0.95" />
+              </linearGradient>
+              <linearGradient id="ridge-front" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#172733" />
+                <stop offset="100%" stop-color="#213847" />
+              </linearGradient>
+              <linearGradient id="mist-band" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f4efe4" stop-opacity="0" />
+                <stop offset="32%" stop-color="#f4efe4" stop-opacity="0.65" />
+                <stop offset="72%" stop-color="#f4efe4" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#f4efe4" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="rail-gold" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d4a462" stop-opacity="0" />
+                <stop offset="28%" stop-color="#e3b677" stop-opacity="0.95" />
+                <stop offset="72%" stop-color="#f3d6a4" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#d4a462" stop-opacity="0" />
+              </linearGradient>
+              <pattern id="woodblock-lines" width="12" height="7" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="3.5" x2="12" y2="3.5" stroke="#16202a" stroke-opacity="0.065" stroke-width="0.7" />
+              </pattern>
+            </defs>
+
+            <rect width="1600" height="900" fill="url(#sky-wash)" />
+
+            <!-- Subtle woodblock fine horizontal engraving bands in upper-right sky -->
+            <path d="M740 0 L1600 0 L1600 540 L940 430 Z" fill="url(#woodblock-lines)" />
+
+            <!-- Atmospheric Sun Aura & Concentric Celestial Rings -->
+            <circle cx="1115" cy="300" r="340" fill="url(#sun-aura)" />
+            <circle cx="1115" cy="300" r="248" fill="none" stroke="#c83e2b" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 7" />
+            <circle cx="1115" cy="300" r="206" fill="none" stroke="#16202a" stroke-opacity="0.11" stroke-width="0.8" />
+            <circle cx="1115" cy="300" r="168" fill="url(#sun-glow)" class="woodblock-sun" />
+
+            <!-- Far Winter Mist Peaks -->
+            <path d="M-20 650 Q210 565 420 612 T840 582 T1260 548 T1620 595 L1620 900 L-20 900 Z" fill="url(#ridge-far)" />
+
+            <!-- Mt. Fuji Silhouette with Snow Crown -->
+            <path d="M720 695 C875 635 975 515 1046 410 L1098 410 C1168 515 1272 632 1435 695 Z" fill="url(#fuji-body)" />
+            <path d="M1046 410 L1098 410 C1120 444 1143 475 1170 503 C1148 495 1138 514 1120 500 C1105 516 1089 496 1072 511 C1054 494 1039 512 1020 498 C1007 506 994 498 976 504 C1003 474 1026 443 1046 410 Z" fill="#f7f3ea" fill-opacity="0.96" />
+
+            <!-- Mid Layered Mountain Ridges -->
+            <path d="M-20 715 C140 650 285 670 430 625 C575 580 680 652 840 645 C1015 638 1135 588 1295 628 C1420 660 1515 620 1620 648 L1620 900 L-20 900 Z" fill="url(#ridge-mid)" />
+
+            <!-- Floating Winter Mist Ribbon -->
+            <ellipse cx="940" cy="680" rx="640" ry="38" fill="url(#mist-band)" />
+
+            <!-- Foreground Sumi-Indigo Ridge -->
+            <path d="M-20 765 C220 718 410 748 640 726 C875 704 1075 748 1310 718 C1440 701 1530 722 1620 706 L1620 900 L-20 900 Z" fill="url(#ridge-front)" />
+
+            <!-- Eastward Shinkansen Light Arc -->
+            <path d="M110 768 Q790 692 1510 732" fill="none" stroke="url(#rail-gold)" stroke-width="1.6" />
+            <path d="M160 778 Q800 706 1490 742" fill="none" stroke="#f3d6a4" stroke-opacity="0.28" stroke-width="0.7" stroke-dasharray="6 9" />
+            <circle cx="1055" cy="722" r="4.5" fill="#f7e2be" class="rail-spark" />
+            <circle cx="1055" cy="722" r="13" fill="#e6b06c" fill-opacity="0.24" class="rail-spark" />
+          </svg>
+          <div class="hero-grain"></div>
         </div>
-        <div class="hero-stamp" aria-label="9日間8泊"><span>09</span><small>DAYS<br />8 NIGHTS</small></div>
-        <div class="hero-seal" aria-hidden="true">旅<br /><small>二〇二七</small></div>
+
+        <div class="hero-top-meta">
+          <div class="hero-coordinate">
+            <span class="meta-coords">34°26′N · 135°14′E <i>→</i> 35°46′N · 140°23′E</span>
+            <small>KANSAI TO KANTO · WINTER ATLAS 2027</small>
+          </div>
+          <div class="hero-vertical" lang="ja">
+            <span>冬の列車で、東へ。</span>
+            <small>二〇二七年一月十八日 — 二十六日</small>
+          </div>
+        </div>
+
+        <div class="hero-stage">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">
+              <span>WINTER JOURNEY ATLAS</span>
+              <i></i>
+              <span>09 DAYS · 08 NIGHTS</span>
+            </p>
+            <h1 id="trip-title" lang="ja">
+              <span>冬、</span>
+              <span>東へ<span class="hero-period">。</span></span>
+            </h1>
+            <div class="hero-japanese" lang="ja">ふゆ、ひがしへ。</div>
+          </div>
+
+          <div class="hero-side-stamp" aria-hidden="true">
+            <div class="hero-seal" lang="ja"><span>冬旅</span><small>二七</small></div>
+            <div class="hero-stamp">
+              <span>09</span>
+              <small>DAYS<br />8 NIGHTS</small>
+            </div>
+          </div>
+        </div>
+
         <div class="hero-bottom">
           <p lang="zh-CN" class="reading-copy">穿过城市的灯，驶入山野的冬。</p>
-          <div class="hero-city-list"><span>大阪</span><i></i><span>京都</span><i></i><span>東京</span><i></i><span>鎌倉</span><i></i><span>箱根</span></div>
-          <button class="explore-link" type="button" aria-label="全画面の旅程を開く"><span>旅を見る</span><svg><use href="#icon-arrow"></use></svg></button>
+          <div class="hero-city-list" aria-label="行程城市">
+            <span>大阪</span><i></i>
+            <span>京都</span><i></i>
+            <span>東京</span><i></i>
+            <span>鎌倉</span><i></i>
+            <span>河口湖</span><i></i>
+            <span>箱根</span>
+          </div>
+          <button class="explore-link" type="button" aria-label="全画面の旅程を開く">
+            <span>开启旅程地图</span>
+            <svg aria-hidden="true"><use href="#icon-arrow"></use></svg>
+          </button>
         </div>
-        <div class="hero-outline" aria-hidden="true">JAPAN</div>
       </section>
 
       <div class="journey-app" id="journey-app" hidden>
-        <section class="trip-facts" aria-label="旅行概要">
-          <div><span>TRAVEL DATES</span><strong>2027.01.18 — 01.26</strong></div>
-          <div><span>ROUTE</span><strong>大阪 → 京都 → 东京</strong></div>
-          <div><span>TRAVELERS</span><strong>2 人 · 9 天 8 晚</strong></div>
-          <div class="trip-manifesto"><span>STAY / VISA</span><strong>酒店待订 · 签证办理中</strong></div>
-        </section>
-        <section class="map-section" aria-label="旅のベクトル地図">
+        <section class="map-section" aria-label="旅のカラー階層地図">
           <div id="map" role="application" aria-label="日本旅行インタラクティブ地図"></div>
-          <div class="map-topbar">
-            <div class="map-label"><span class="live-dot"></span><small id="map-source-label">LIVE MAP</small></div>
-            <div class="map-tools">
-              <button id="fit-route" type="button" title="ルート全体を表示" aria-label="ルート全体を表示"><svg><use href="#icon-expand"></use></svg></button>
+
+          <!-- Top Floating Day Navigation Ribbon -->
+          <nav class="day-navigation" aria-label="日別の旅程">
+            <button class="overview-button is-active" data-day="all" type="button" aria-pressed="true">
+              <span>全日程</span>
+              <small>ALL 09</small>
+            </button>
+            <div id="day-tabs" class="day-tabs"></div>
+          </nav>
+
+          <!-- Top-Left Color-Layered Atlas Legend -->
+          <div class="atlas-legend" id="atlas-legend">
+            <button class="atlas-legend-toggle" id="atlas-legend-toggle" type="button" aria-expanded="true" aria-controls="atlas-legend-body">
+              <svg aria-hidden="true"><use href="#icon-layers"></use></svg>
+              <span>分层色标</span>
+              <span class="legend-dot-strip" aria-hidden="true">
+                <i style="background:#d4654a"></i>
+                <i style="background:#6d6a96"></i>
+                <i style="background:#3e7a8c"></i>
+                <i style="background:#69927a"></i>
+              </span>
+            </button>
+            <div class="atlas-legend-body" id="atlas-legend-body">
+              <div class="legend-section">
+                <p class="legend-title"><em>JOURNEY ZONES</em><span>区域分层</span></p>
+                <div class="legend-zones">
+                  <button type="button" class="legend-zone-btn" data-region="kansai">
+                    <i style="--swatch:#d4654a"></i>
+                    <span>関西古都圏</span>
+                    <small>大阪 · 京都</small>
+                  </button>
+                  <button type="button" class="legend-zone-btn" data-region="fuji">
+                    <i style="--swatch:#6d6a96"></i>
+                    <span>富士箱根山岳</span>
+                    <small>河口湖 · 箱根</small>
+                  </button>
+                  <button type="button" class="legend-zone-btn" data-region="shonan">
+                    <i style="--swatch:#3d7c8f"></i>
+                    <span>湘南海岸圏</span>
+                    <small>鎌倉 · 横浜</small>
+                  </button>
+                  <button type="button" class="legend-zone-btn" data-region="tokyo">
+                    <i style="--swatch:#c84b31"></i>
+                    <span>関東首都圏</span>
+                    <small>東京 · 成田</small>
+                  </button>
+                </div>
+              </div>
+              <div class="legend-section legend-strata">
+                <p class="legend-title"><em>TERRAIN STRATA</em><span>地形设色</span></p>
+                <div class="strata-chips">
+                  <span><i style="background:#a3c1cd"></i>海域水系</span>
+                  <span><i style="background:#c4d6bf"></i>森林山地</span>
+                  <span><i style="background:#e5d8c3"></i>都市肌理</span>
+                  <span><i style="background:#566d7e"></i>铁道干线</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="map-loading" id="map-loading"><span class="loading-spinner"></span><span>地図を読み込んでいます</span></div>
+
+          <!-- Top-Right Compact Map Controls (No Scale Bar) -->
+          <div class="map-controls-dock">
+            <div class="map-source-pill" id="map-source-pill" title="地図データソース">
+              <span class="live-dot"></span>
+              <small id="map-source-label">ATLAS LIVE</small>
+            </div>
+            <div class="map-tools" role="group" aria-label="地図操作">
+              <button id="zoom-in" type="button" title="拡大" aria-label="拡大"><svg aria-hidden="true"><use href="#icon-plus"></use></svg></button>
+              <button id="zoom-out" type="button" title="縮小" aria-label="縮小"><svg aria-hidden="true"><use href="#icon-minus"></use></svg></button>
+              <button id="fit-route" type="button" title="ルート全体を表示" aria-label="ルート全体を表示"><svg aria-hidden="true"><use href="#icon-expand"></use></svg></button>
+            </div>
+          </div>
+
+          <!-- Non-Intrusive Edge-Docked Representative Stop Reading Card -->
+          <aside class="stop-note-card" id="stop-note-card" aria-live="polite" hidden>
+            <div class="stop-note-bar"></div>
+            <div class="stop-note-header">
+              <span class="stop-note-kicker" id="stop-note-kicker"></span>
+              <button class="stop-note-close" id="stop-note-close" type="button" aria-label="关闭图注">
+                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </div>
+            <h3 class="stop-note-title" id="stop-note-title"></h3>
+            <p class="stop-note-sub" id="stop-note-sub" lang="zh-CN"></p>
+            <p class="stop-note-desc" id="stop-note-desc" lang="zh-CN"></p>
+            <div class="stop-note-footer">
+              <span class="stop-note-counter" id="stop-note-counter"></span>
+              <div class="stop-note-nav">
+                <button type="button" id="stop-note-prev" aria-label="上一站"><svg aria-hidden="true"><use href="#icon-arrow-left"></use></svg><span>上一站</span></button>
+                <button type="button" id="stop-note-next" aria-label="下一站"><span>下一站</span><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="map-loading" id="map-loading">
+            <span class="loading-spinner"></span>
+            <span>分层地図を読み込んでいます</span>
+          </div>
         </section>
 
-        <nav class="day-navigation" aria-label="日別の旅程">
-          <button class="overview-button is-active" data-day="all" type="button">全日程</button>
-          <div id="day-tabs" class="day-tabs"></div>
-        </nav>
-
+        <!-- Bottom-Right Collapsible Itinerary Drawer -->
         <div class="itinerary-overlay">
           <aside class="itinerary-panel" id="itinerary-panel" aria-label="日別の旅程詳細" hidden>
-            <div class="panel-heading"><span>旅程手帖</span><small>ITINERARY / 2027</small></div>
+            <div class="panel-heading">
+              <div>
+                <span>旅程手帖</span>
+                <small>ITINERARY · 2027.01.18–26</small>
+              </div>
+              <button class="panel-close-btn" id="itinerary-close" type="button" aria-label="旅程手帖を閉じる">
+                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </div>
             <div id="itinerary-content" class="itinerary-content"></div>
           </aside>
-          <button class="itinerary-toggle" id="itinerary-toggle" aria-controls="itinerary-panel" aria-expanded="false" type="button"><svg aria-hidden="true"><use href="#icon-notebook"></use></svg><span>旅程手帖</span><svg class="itinerary-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg></button>
+          <button class="itinerary-toggle" id="itinerary-toggle" aria-controls="itinerary-panel" aria-expanded="false" type="button">
+            <svg aria-hidden="true"><use href="#icon-notebook"></use></svg>
+            <span>旅程手帖</span>
+            <svg class="itinerary-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+          </button>
         </div>
       </div>
     </main>
 
     <dialog id="notes-dialog" class="notes-dialog">
-      <div class="dialog-heading"><div><p class="eyebrow">BEFORE DEPARTURE</p><h2>出発前の確認</h2></div><button id="close-notes" class="icon-button" type="button" aria-label="閉じる"><svg><use href="#icon-close"></use></svg></button></div>
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">BEFORE DEPARTURE · 出发前备忘</p>
+          <h2>出発前の確認</h2>
+        </div>
+        <button id="close-notes" class="icon-button" type="button" aria-label="閉じる">
+          <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <div class="dialog-facts">
+        <div><span>DATES</span><strong>2027.01.18 — 01.26</strong></div>
+        <div><span>ROUTE</span><strong>大阪进 · 东京出</strong></div>
+        <div><span>STAY / VISA</span><strong>酒店待订 · 签证办理中</strong></div>
+      </div>
       <div class="notes-list">
-        <article><span>01</span><div><h3>签证与住宿</h3><p>签证办理中，预计 2026-12-23 前后出签。大阪 2 晚、京都 2 晚、东京 4 晚，酒店均为“待订”，出签后再预订。</p></div></article>
-        <article><span>02</span><div><h3>航班已确定</h3><p>去程 CA857（01-18，上海浦东 T2 → 大阪关西 T1）；回程 CA930（01-26，东京成田 T1 → 上海浦东 T2）。经济舱含餐，每人 2 件各 23 公斤免费托运行李。</p></div></article>
-        <article><span>03</span><div><h3>约价以官方为准</h3><p>页面交通价格均为大致参考价，统一使用“约”并以铁路、巴士与景区官方最新信息为准。预算中除已订机票外，其余项目为待订 / 预估，不编造精确总额。</p></div></article>
-        <article><span>04</span><div><h3>天气与巡礼</h3><p>01-24 出发前两天看天气预报决定河口湖或横滨。本次仅安排东京下北泽相关街区漫游，其他行程以城市、古都、海岸和山景为主。</p></div></article>
+        <article>
+          <span>01</span>
+          <div>
+            <h3>签证与住宿</h3>
+            <p lang="zh-CN">签证办理中，预计 2026-12-23 前后出签。大阪 2 晚、京都 2 晚、东京 4 晚，酒店均为“待订”，出签后再预订。</p>
+          </div>
+        </article>
+        <article>
+          <span>02</span>
+          <div>
+            <h3>航班已确定</h3>
+            <p lang="zh-CN">去程 CA857（01-18，上海浦东 T2 → 大阪关西 T1）；回程 CA930（01-26，东京成田 T1 → 上海浦东 T2）。经济舱含餐，每人 2 件各 23 公斤免费托运行李。</p>
+          </div>
+        </article>
+        <article>
+          <span>03</span>
+          <div>
+            <h3>约价以官方为准</h3>
+            <p lang="zh-CN">页面交通价格均为大致参考价，统一使用“约”并以铁路、巴士与景区官方最新信息为准。预算中除已订机票外，其余项目为待订 / 预估，不编造精确总额。</p>
+          </div>
+        </article>
+        <article>
+          <span>04</span>
+          <div>
+            <h3>天气与巡礼</h3>
+            <p lang="zh-CN">01-24 出发前两天看天气预报决定河口湖或横滨。本次仅安排东京下北泽相关街区漫游，其他行程以城市、古都、海岸和山景为主。</p>
+          </div>
+        </article>
       </div>
       <div class="official-links">
-        <a href="https://www.smart-ex.jp/" target="_blank" rel="noreferrer">SmartEX 新幹線予約<svg><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.odakyu.jp/" target="_blank" rel="noreferrer">小田急电铁・箱根<svg><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.nankai.co.jp/" target="_blank" rel="noreferrer">南海电铁<svg><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.jreast.co.jp/" target="_blank" rel="noreferrer">JR 东日本<svg><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.smart-ex.jp/" target="_blank" rel="noreferrer">SmartEX 新幹線予約<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.odakyu.jp/" target="_blank" rel="noreferrer">小田急电铁・箱根<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.nankai.co.jp/" target="_blank" rel="noreferrer">南海电铁<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.jreast.co.jp/" target="_blank" rel="noreferrer">JR 东日本<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
       </div>
     </dialog>
 
     <script src="./assets/maplibre-gl.min.js"></script>
-    <script src="./data.js?v=20261213a"></script>
-    <script src="./app.js?v=20261213a"></script>
+    <script src="./data.js?v=20261213art2"></script>
+    <script src="./app.js?v=20261213art2"></script>
   </body>
 </html>
