@@ -1,0 +1,22 @@
+.poster-hero { background: var(--paper); color: var(--ink); }
+.hero-sun { z-index: -2; top: -6%; right: 7%; width: clamp(350px, 39vw, 680px); background: var(--red); box-shadow: none; }
+.hero-lines { z-index: -1; opacity: .26; background: repeating-linear-gradient(to bottom,transparent 0,transparent 5px,var(--ink) 5px,var(--ink) 6px); clip-path: polygon(62% 0,100% 0,100% 89%,73% 73%); }
+.poster-hero::before { z-index: -4; opacity: 1; background-image: radial-gradient(#191a1726 .55px,transparent .65px); background-size: 5px 5px; }
+.hero-coordinate, .hero-vertical { color: var(--ink); }
+.hero-coordinate span, .hero-eyebrow span:last-child { color: var(--muted); }
+.hero-copy { z-index: 1; }
+.hero-copy h1 { color: var(--ink); text-shadow: none; }
+.hero-period { color: var(--red); }
+.hero-japanese { color: var(--paper-light); }
+.hero-vertical { right: 0; }
+.hero-stamp { color: var(--ink); mix-blend-mode: multiply; }
+.hero-bottom { border-color: var(--ink); }
+.hero-bottom > p { color: var(--ink); }
+.hero-city-list i { background: var(--ink); }
+.hero-outline { z-index: -3; color: transparent; -webkit-text-stroke: 1px #191a1738; }
+.explore-link { border-radius: 4px 10px 4px 10px; color: var(--paper-light); background: var(--ink); }
+.poster-hero::after { color: var(--ink); border-color: var(--ink); background: var(--paper); }
+.hero-route-note, .hero-seal, .hero-orbit, .hero-flower, .winter-scene { display: none !important; }
+@media (max-width: 900px) {
+  .hero-vertical { right: 20px; }
+}
