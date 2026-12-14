@@ -545,6 +545,21 @@ function renderStops(day) {
   `).join("");
 }
 
+function renderHotelCard(hotel) {
+  if (!hotel) return "";
+  return `
+    <div class="lodging-detail" lang="zh-CN">
+      <div class="lodging-detail-head">
+        <strong>${escapeHtml(hotel.name)}</strong>
+        <small>${escapeHtml(hotel.nights)}</small>
+      </div>
+      <span class="lodging-address"><svg aria-hidden="true"><use href="#icon-location"></use></svg>${escapeHtml(hotel.address)}</span>
+      <span class="lodging-meta">${escapeHtml(hotel.access)}</span>
+      <span class="lodging-policy">${escapeHtml(hotel.policy)}</span>
+    </div>
+  `;
+}
+
 function renderDay(day) {
   return `
     <section class="day-overview" style="--day-color:${day.color}" data-day-number="${String(day.id).padStart(2, "0")}">
@@ -555,6 +570,7 @@ function renderDay(day) {
         <span class="day-tag" lang="zh-CN">宿泊 / ${escapeHtml(day.lodging)}</span>
         <span class="day-tag">${day.stops.length} か所</span>
       </div>
+      ${renderHotelCard(day.hotel)}
     </section>
     <div class="timeline">${renderStops(day)}</div>
   `;

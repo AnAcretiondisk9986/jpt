@@ -1745,6 +1745,65 @@ h1 .title-line-2 { margin-left: 0.28em; }
   color: var(--ink-soft);
 }
 
+.lodging-detail {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(22, 35, 46, 0.1);
+  border-left: 2.5px solid var(--day-color);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lodging-detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lodging-detail-head strong {
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.lodging-detail-head small {
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 10px;
+  color: var(--day-color);
+  white-space: nowrap;
+}
+.lodging-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-family: var(--sans);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.lodging-address svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--day-color);
+}
+.lodging-meta,
+.lodging-policy {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.lodging-policy {
+  color: var(--ink-soft);
+}
+
 .timeline {
   padding: 18px 18px 24px;
 }
@@ -1986,6 +2045,50 @@ h1 .title-line-2 { margin-left: 0.28em; }
   margin: 6px 0 0;
   font-size: 12.5px;
   line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.hotel-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hotel-summary-item {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(22, 35, 46, 0.025);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.hotel-summary-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hotel-summary-head strong {
+  font-family: var(--serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.hotel-summary-head small {
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 10px;
+  color: var(--red);
+  white-space: nowrap;
+}
+.hotel-summary-item span {
+  font-family: var(--sans);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.hotel-summary-item span:last-child {
   color: var(--ink-soft);
 }
 
