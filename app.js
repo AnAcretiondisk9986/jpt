@@ -1,16 +1,30 @@
 const tripDays = window.TRIP_DATA.days;
 const locale = window.TRIP_DATA.locale || {};
+const stationCatalog = window.TRIP_DATA.stations || {};
+const stationCityOrder = window.TRIP_DATA.stationCityOrder || [];
+const checklistItems = window.TRIP_DATA.checklist || [];
 
 const dayTabs = document.querySelector("#day-tabs");
 const journeyApp = document.querySelector("#journey-app");
+const itineraryOverlay = document.querySelector("#itinerary-overlay");
 const itineraryContent = document.querySelector("#itinerary-content");
 const itineraryPanel = document.querySelector("#itinerary-panel");
 const itineraryToggle = document.querySelector("#itinerary-toggle");
+const itineraryToggleLabel = document.querySelector("#itinerary-toggle-label");
+const itineraryToggleHint = document.querySelector("#itinerary-toggle-hint");
 const itineraryClose = document.querySelector("#itinerary-close");
+const drawerHandleArea = document.querySelector("#drawer-handle-area");
+const panelHeading = document.querySelector("#panel-heading");
+const panelHeadingTitle = document.querySelector("#panel-heading-title");
+const panelHeadingSub = document.querySelector("#panel-heading-sub");
 const notesDialog = document.querySelector("#notes-dialog");
+const printDialog = document.querySelector("#print-dialog");
+const printPreview = document.querySelector("#print-preview");
+const printSheetRoot = document.querySelector("#print-sheet-root");
 const atlasLegend = document.querySelector("#atlas-legend");
 const atlasLegendToggle = document.querySelector("#atlas-legend-toggle");
 const atlasLegendBody = document.querySelector("#atlas-legend-body");
+const offlineBanner = document.querySelector("#offline-banner");
 
 const stopNoteCard = document.querySelector("#stop-note-card");
 const stopNoteKicker = document.querySelector("#stop-note-kicker");
@@ -22,15 +36,39 @@ const stopNotePrev = document.querySelector("#stop-note-prev");
 const stopNoteNext = document.querySelector("#stop-note-next");
 const stopNoteClose = document.querySelector("#stop-note-close");
 
+const CHECKLIST_STORAGE_KEY = "jpt2027_checklist_v1";
+
 let selectedDay = "all";
 let activeStopRef = null; // { dayId, stopIndex }
+let activeStationIndex = null;
+let drawerState = "collapsed"; // "collapsed" | "half" | "full"
 let map = null;
 let mapReady = false;
 let appEntered = false;
 let mapTileMode = "online";
+let wasMobileViewport = window.innerWidth <= 900;
 const markers = [];
 
 const modeIcons = { rail: "train", walk: "walk", flight: "plane", bus: "bus" };
+
+/* Detect if today falls within 1/18–1/26 (supports optional ?today=YYYY-MM-DD for testing) */
+function getTodayTripDayId() {
+  let now = new Date();
+  const params = new URLSearchParams(location.search);
+  const simulated = params.get("today");
+  if (simulated && /^\d{4}-\d{2}-\d{2}$/.test(simulated)) {
+    const parts = simulated.split("-").map(Number);
+    now = new Date(parts[0], parts[1] - 1, parts[2], now.getHours(), now.getMinutes());
+  }
+  const month = now.getMonth() + 1;
+  const date = now.getDate();
+  if (month === 1 && date >= 18 && date <= 26) {
+    return date - 17; // 1/18 -> Day 1 ... 1/26 -> Day 9
+  }
+  return null;
+}
+
+const todayDayId = getTodayTripDayId();
 
 /* Concise, uncluttered map caption labels for representative trip stops */
 const STOP_SHORT_LABELS = {
@@ -60,7 +98,7 @@ const STOP_SHORT_LABELS = {
   "9-1": "成田空港"
 };
 
-/* Concise overview anchor labels (1 per geographic cluster for uncluttered overview) */
+/* Concise overview anchor labels (1 per geographic cluster for uncluttered zoomed-in overview) */
 const OVERVIEW_CLUSTER_LABELS = {
   "1-0": "関西空港",
   "2-0": "大阪",
@@ -138,50 +176,78 @@ const JOURNEY_ZONES = [
 
 /* Curated famous Japanese landmarks & natural features for micro-annotations */
 const FAMOUS_LANDMARKS = [
-  // Tier 1: Macro geography & iconic national landmarks (visible from overview)
-  { name: "富士山", meta: "3,776m", kind: "peak", glyph: "▲", coords: [138.7274, 35.3606], minzoom: 4.5, priority: 0 },
-  { name: "琵琶湖", meta: "", kind: "water", glyph: "〜", coords: [136.1100, 35.2800], minzoom: 5.2, priority: 2 },
-  { name: "名古屋城", meta: "", kind: "site", glyph: "◆", coords: [136.8997, 35.1856], minzoom: 5.4, priority: 2 },
-  { name: "奈良公園", meta: "", kind: "site", glyph: "◆", coords: [135.8430, 34.6851], minzoom: 5.8, priority: 3 },
-  { name: "神戸港", meta: "", kind: "site", glyph: "◆", coords: [135.1955, 34.6826], minzoom: 6.0, priority: 3 },
-  { name: "駿河湾", meta: "", kind: "water", glyph: "〜", coords: [138.5800, 34.8600], minzoom: 5.5, priority: 3 },
-  { name: "相模湾", meta: "", kind: "water", glyph: "〜", coords: [139.3400, 35.1300], minzoom: 6.2, priority: 3 },
-  { name: "伊豆半島", meta: "", kind: "peak", glyph: "▲", coords: [138.9400, 34.8400], minzoom: 5.8, priority: 4 },
-  { name: "伊勢湾", meta: "", kind: "water", glyph: "〜", coords: [136.7400, 34.7600], minzoom: 6.0, priority: 4 },
-  { name: "浜松", meta: "", kind: "site", glyph: "·", coords: [137.7344, 34.7108], minzoom: 6.3, priority: 5 },
-
-  // Tier 2: Famous city & scenic landmarks (revealed when zooming into regions)
-  { name: "金閣寺", meta: "", kind: "site", glyph: "◆", coords: [135.7292, 35.0394], minzoom: 9.2, priority: 2 },
-  { name: "伏見稲荷大社", meta: "", kind: "site", glyph: "◆", coords: [135.7727, 34.9671], minzoom: 9.2, priority: 2 },
-  { name: "京都御所", meta: "", kind: "site", glyph: "◆", coords: [135.7621, 35.0254], minzoom: 10.2, priority: 4 },
-  { name: "鴨川", meta: "", kind: "water", glyph: "〜", coords: [135.7712, 35.0125], minzoom: 10.6, priority: 5 },
-  { name: "通天閣", meta: "", kind: "site", glyph: "◆", coords: [135.5063, 34.6525], minzoom: 9.4, priority: 3 },
-  { name: "中之島", meta: "", kind: "site", glyph: "◆", coords: [135.5015, 34.6937], minzoom: 10.2, priority: 4 },
-  { name: "明石海峡大橋", meta: "", kind: "site", glyph: "◆", coords: [135.0217, 34.6175], minzoom: 8.2, priority: 3 },
-  { name: "東京タワー", meta: "", kind: "site", glyph: "◆", coords: [139.7454, 35.6586], minzoom: 9.2, priority: 2 },
-  { name: "浅草寺", meta: "", kind: "site", glyph: "◆", coords: [139.7966, 35.7148], minzoom: 9.2, priority: 2 },
-  { name: "東京スカイツリー", meta: "", kind: "site", glyph: "◆", coords: [139.8107, 35.7101], minzoom: 9.6, priority: 3 },
-  { name: "皇居", meta: "", kind: "site", glyph: "◆", coords: [139.7528, 35.6852], minzoom: 9.5, priority: 3 },
-  { name: "明治神宮", meta: "", kind: "site", glyph: "◆", coords: [139.6993, 35.6764], minzoom: 10.0, priority: 4 },
-  { name: "上野公園", meta: "", kind: "site", glyph: "◆", coords: [139.7734, 35.7141], minzoom: 10.2, priority: 4 },
-  { name: "鶴岡八幡宮", meta: "", kind: "site", glyph: "◆", coords: [139.5564, 35.3260], minzoom: 9.4, priority: 2 },
-  { name: "箱根神社", meta: "", kind: "site", glyph: "◆", coords: [139.0255, 35.2045], minzoom: 9.4, priority: 2 },
-  { name: "芦ノ湖", meta: "", kind: "water", glyph: "〜", coords: [139.0030, 35.2070], minzoom: 9.0, priority: 2 },
-  { name: "横浜赤レンガ倉庫", meta: "", kind: "site", glyph: "◆", coords: [139.6428, 35.4526], minzoom: 9.8, priority: 3 }
+  { name: "富士山", meta: "3,776m", kind: "peak", glyph: "▲", coords: [138.7274, 35.3606], minzoom: 5.5, priority: 0 },
+  { name: "琵琶湖", meta: "", kind: "water", glyph: "〜", coords: [136.1100, 35.2800], minzoom: 6.2, priority: 2 },
+  { name: "名古屋城", meta: "", kind: "site", glyph: "◆", coords: [136.8997, 35.1856], minzoom: 6.4, priority: 2 },
+  { name: "奈良公園", meta: "", kind: "site", glyph: "◆", coords: [135.8430, 34.6851], minzoom: 7.2, priority: 3 },
+  { name: "神戸港", meta: "", kind: "site", glyph: "◆", coords: [135.1955, 34.6826], minzoom: 7.4, priority: 3 },
+  { name: "駿河湾", meta: "", kind: "water", glyph: "〜", coords: [138.5800, 34.8600], minzoom: 6.5, priority: 3 },
+  { name: "相模湾", meta: "", kind: "water", glyph: "〜", coords: [139.3400, 35.1300], minzoom: 7.2, priority: 3 },
+  { name: "伊豆半島", meta: "", kind: "peak", glyph: "▲", coords: [138.9400, 34.8400], minzoom: 6.8, priority: 4 },
+  { name: "伊勢湾", meta: "", kind: "water", glyph: "〜", coords: [136.7400, 34.7600], minzoom: 7.0, priority: 4 },
+  { name: "浜松", meta: "", kind: "site", glyph: "·", coords: [137.7344, 34.7108], minzoom: 7.3, priority: 5 },
+  { name: "金閣寺", meta: "", kind: "site", glyph: "◆", coords: [135.7292, 35.0394], minzoom: 9.6, priority: 2 },
+  { name: "伏見稲荷大社", meta: "", kind: "site", glyph: "◆", coords: [135.7727, 34.9671], minzoom: 9.6, priority: 2 },
+  { name: "京都御所", meta: "", kind: "site", glyph: "◆", coords: [135.7621, 35.0254], minzoom: 10.4, priority: 4 },
+  { name: "鴨川", meta: "", kind: "water", glyph: "〜", coords: [135.7712, 35.0125], minzoom: 10.8, priority: 5 },
+  { name: "通天閣", meta: "", kind: "site", glyph: "◆", coords: [135.5063, 34.6525], minzoom: 9.6, priority: 3 },
+  { name: "中之島", meta: "", kind: "site", glyph: "◆", coords: [135.5015, 34.6937], minzoom: 10.4, priority: 4 },
+  { name: "明石海峡大橋", meta: "", kind: "site", glyph: "◆", coords: [135.0217, 34.6175], minzoom: 8.6, priority: 3 },
+  { name: "東京タワー", meta: "", kind: "site", glyph: "◆", coords: [139.7454, 35.6586], minzoom: 9.6, priority: 2 },
+  { name: "浅草寺", meta: "", kind: "site", glyph: "◆", coords: [139.7966, 35.7148], minzoom: 9.6, priority: 2 },
+  { name: "東京スカイツリー", meta: "", kind: "site", glyph: "◆", coords: [139.8107, 35.7101], minzoom: 9.8, priority: 3 },
+  { name: "皇居", meta: "", kind: "site", glyph: "◆", coords: [139.7528, 35.6852], minzoom: 9.8, priority: 3 },
+  { name: "明治神宮", meta: "", kind: "site", glyph: "◆", coords: [139.6993, 35.6764], minzoom: 10.2, priority: 4 },
+  { name: "上野公園", meta: "", kind: "site", glyph: "◆", coords: [139.7734, 35.7141], minzoom: 10.4, priority: 4 },
+  { name: "鶴岡八幡宮", meta: "", kind: "site", glyph: "◆", coords: [139.5564, 35.3260], minzoom: 9.6, priority: 2 },
+  { name: "箱根神社", meta: "", kind: "site", glyph: "◆", coords: [139.0255, 35.2045], minzoom: 9.6, priority: 2 },
+  { name: "芦ノ湖", meta: "", kind: "water", glyph: "〜", coords: [139.0030, 35.2070], minzoom: 9.2, priority: 2 },
+  { name: "横浜赤レンガ倉庫", meta: "", kind: "site", glyph: "◆", coords: [139.6428, 35.4526], minzoom: 10.0, priority: 3 }
 ];
+
+function isMobileViewport() {
+  return window.innerWidth <= 900;
+}
 
 function localize(field, value) {
   return locale[field]?.[value] || value;
 }
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>'"]/g, (ch) => ({
+  return String(value ?? "").replace(/[&<>'"]/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
   })[ch]);
 }
 
 function getStopShortLabel(dayId, stopIndex, fallback) {
   return STOP_SHORT_LABELS[`${dayId}-${stopIndex}`] || fallback;
+}
+
+function buildGoogleMapsUrl(query) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+function buildTransitUrl(stationQuery) {
+  return `https://transit.yahoo.co.jp/search/result?from=${encodeURIComponent(stationQuery)}`;
+}
+
+function resolveDayStation(entry) {
+  const base = stationCatalog[entry.id];
+  if (!base) return null;
+  return {
+    ...base,
+    lines: entry.lines || base.lines,
+    exit: entry.exit || base.exit,
+    walk: entry.walk || base.walk,
+    facilities: entry.facilities || base.facilities,
+    transfer: entry.transfer || base.transfer,
+    tag: entry.tag || ""
+  };
+}
+
+function getDayStations(day) {
+  if (!day || !Array.isArray(day.stations)) return [];
+  return day.stations.map(resolveDayStation).filter(Boolean);
 }
 
 /* Generate smooth ellipse polygon for color-layered geographic zones */
@@ -455,7 +521,6 @@ function applyArtisticColorLayers(mapStyle) {
 
     transformedLayers.push(l);
 
-    // Add woodblock coastline edge right above water
     if (l.id === "water") {
       transformedLayers.push({
         id: "water-shoreline",
@@ -471,7 +536,6 @@ function applyArtisticColorLayers(mapStyle) {
       });
     }
 
-    // Add soft meadow/farmland green stratum above park
     if (l.id === "park") {
       transformedLayers.push({
         id: "landcover-meadow-strata",
@@ -496,31 +560,61 @@ function applyArtisticColorLayers(mapStyle) {
    RENDER UI PANELS
    =========================== */
 function renderDayTabs() {
-  dayTabs.innerHTML = tripDays.map((day) => `
-    <button
-      class="day-tab"
-      data-day="${day.id}"
-      type="button"
-      style="--day-color:${day.color}"
-      aria-label="${day.id}日目 ${escapeHtml(localize("shortTitle", day.shortTitle))}"
-    >
-      <span class="day-tab-number">${String(day.id).padStart(2, "0")}</span>
-      <span class="day-tab-copy">
-        <strong>${day.date}</strong>
-        <small>${day.weekday} · ${escapeHtml(localize("city", day.city).split(" ")[0])}</small>
-      </span>
-    </button>
-  `).join("");
+  dayTabs.innerHTML = tripDays.map((day) => {
+    const isToday = day.id === todayDayId;
+    return `
+      <button
+        class="day-tab${isToday ? " is-today" : ""}"
+        data-day="${day.id}"
+        type="button"
+        style="--day-color:${day.color}"
+        aria-label="${day.id}日目 ${escapeHtml(localize("shortTitle", day.shortTitle))}${isToday ? "（今日）" : ""}"
+      >
+        ${isToday ? '<span class="today-pill">今日</span>' : ""}
+        <span class="day-tab-number">${String(day.id).padStart(2, "0")}</span>
+        <span class="day-tab-copy">
+          <strong>${day.date}</strong>
+          <small>${day.weekday} · ${escapeHtml(localize("city", day.city).split(" ")[0])}</small>
+        </span>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderBookingBlock(booking) {
+  if (!booking) return "";
+  const linksHtml = Array.isArray(booking.links) && booking.links.length
+    ? `<div class="booking-links">${booking.links.map((link) => `
+        <a href="${escapeHtml(link.url)}" target="_blank" rel="noreferrer">
+          <span>${escapeHtml(link.label)}</span>
+          <svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg>
+        </a>
+      `).join("")}</div>`
+    : "";
+
+  return `
+    <div class="transfer-booking ${booking.required ? "is-required" : "is-optional"}" lang="zh-CN">
+      <div class="booking-status-row">
+        <span class="booking-badge">
+          <svg aria-hidden="true"><use href="#icon-ticket"></use></svg>
+          ${escapeHtml(booking.label)}
+        </span>
+      </div>
+      ${booking.note ? `<p class="booking-note">${escapeHtml(booking.note)}</p>` : ""}
+      ${linksHtml}
+    </div>
+  `;
 }
 
 function renderTransfer(transfer, color) {
   if (!transfer) return "";
   return `
-    <div class="transfer" style="--day-color:${color}">
-      <svg aria-hidden="true"><use href="#icon-${modeIcons[transfer.mode]}"></use></svg>
+    <div class="transfer" style="--day-color:${color}" lang="zh-CN">
+      <svg aria-hidden="true"><use href="#icon-${modeIcons[transfer.mode] || "train"}"></use></svg>
       <div class="transfer-copy">
         <strong>${escapeHtml(transfer.method)} · ${escapeHtml(transfer.duration)}</strong>
         <span>${escapeHtml(transfer.detail)}</span>
+        ${renderBookingBlock(transfer.booking)}
       </div>
     </div>
   `;
@@ -547,6 +641,11 @@ function renderStops(day) {
 
 function renderHotelCard(hotel) {
   if (!hotel) return "";
+  const mapUrl = buildGoogleMapsUrl(hotel.mapQuery || `${hotel.name} ${hotel.address}`);
+  const phoneHtml = hotel.phoneHref
+    ? `<a class="hotel-action-btn" href="${escapeHtml(hotel.phoneHref)}"><svg aria-hidden="true"><use href="#icon-phone"></use></svg><span>${escapeHtml(hotel.phone)}</span></a>`
+    : `<span class="hotel-phone-plain"><svg aria-hidden="true"><use href="#icon-phone"></use></svg><span>${escapeHtml(hotel.phone || "以预订平台消息为准")}</span></span>`;
+
   return `
     <div class="lodging-detail" lang="zh-CN">
       <div class="lodging-detail-head">
@@ -556,14 +655,144 @@ function renderHotelCard(hotel) {
       <span class="lodging-address"><svg aria-hidden="true"><use href="#icon-location"></use></svg>${escapeHtml(hotel.address)}</span>
       <span class="lodging-meta">${escapeHtml(hotel.access)}</span>
       <span class="lodging-policy">${escapeHtml(hotel.policy)}</span>
+      <div class="lodging-actions">
+        ${phoneHtml}
+        <a class="hotel-action-btn is-primary" href="${escapeHtml(mapUrl)}" target="_blank" rel="noreferrer">
+          <svg aria-hidden="true"><use href="#icon-navigation"></use></svg>
+          <span>一键导航</span>
+        </a>
+      </div>
     </div>
   `;
 }
 
-function renderDay(day) {
+function getSuggestedNextStopIndex(day) {
+  if (!day || !day.stops.length) return 0;
+  if (day.id !== todayDayId) return 0;
+  const hour = new Date().getHours();
+  if (day.stops.length === 1) return 0;
+  if (day.stops.length === 2) return hour < 15 ? 0 : 1;
+  if (hour < 12) return 0;
+  if (hour < 16) return 1;
+  return day.stops.length - 1;
+}
+
+function renderTodayModeBar(day) {
+  const isToday = day.id === todayDayId;
+  const nextIdx = getSuggestedNextStopIndex(day);
+  const nextStop = day.stops[nextIdx] || day.stops[0];
+  const anchors = Array.isArray(day.anchors) ? day.anchors : [];
+
   return `
+    <div class="today-mode-bar${isToday ? " is-live-today" : ""}" style="--day-color:${day.color}" lang="zh-CN">
+      <div class="today-mode-top">
+        <span class="today-mode-kicker">
+          <i></i>
+          ${isToday ? "TODAY · 今日模式" : "行程锚点 · 下一站"}
+        </span>
+        ${nextStop ? `
+          <button type="button" class="today-next-btn" data-stop-day="${day.id}" data-stop-index="${nextIdx}">
+            <span>下一站：${escapeHtml(nextStop.name)}</span>
+            <svg aria-hidden="true"><use href="#icon-arrow"></use></svg>
+          </button>
+        ` : ""}
+      </div>
+      ${anchors.length ? `
+        <div class="today-anchors">
+          ${anchors.map((item) => `<span class="anchor-chip">${escapeHtml(item)}</span>`).join("")}
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function renderStationCardHtml(station, dayColor) {
+  if (!station) return "";
+  const gmapsUrl = buildGoogleMapsUrl(station.mapQuery || station.jp);
+  const transitUrl = buildTransitUrl(station.transitQuery || station.jp);
+
+  return `
+    <div class="station-card" style="--day-color:${dayColor}" lang="zh-CN">
+      <div class="station-card-head">
+        <div class="station-card-title">
+          <h4>${escapeHtml(station.name)}</h4>
+          <p class="station-card-names">
+            <span lang="ja">${escapeHtml(station.jp)}</span>
+            <em>${escapeHtml(station.romaji)}</em>
+            ${station.tag ? `<strong class="station-card-tag">${escapeHtml(station.tag)}</strong>` : ""}
+          </p>
+        </div>
+        <button type="button" class="station-card-close" data-station-close aria-label="收起车站详情">
+          <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <dl class="station-facts">
+        <div><dt>所属线路</dt><dd>${escapeHtml(station.lines)}</dd></div>
+        <div><dt>出口建议</dt><dd>${escapeHtml(station.exit)}</dd></div>
+        <div><dt>步行参考</dt><dd>${escapeHtml(station.walk)}</dd></div>
+        <div><dt>电梯 / 寄存柜</dt><dd>${escapeHtml(station.facilities)}</dd></div>
+        <div><dt>换乘提示</dt><dd>${escapeHtml(station.transfer)}</dd></div>
+      </dl>
+      <div class="station-nav-actions">
+        <a class="station-nav-btn is-primary" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noreferrer">
+          <svg aria-hidden="true"><use href="#icon-navigation"></use></svg>
+          <span>Google Maps 导航</span>
+        </a>
+        <a class="station-nav-btn" href="${escapeHtml(transitUrl)}" target="_blank" rel="noreferrer">
+          <svg aria-hidden="true"><use href="#icon-train"></use></svg>
+          <span>乘换案内查路线</span>
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function renderTodayStations(day) {
+  const stations = getDayStations(day);
+  if (!stations.length) return "";
+
+  return `
+    <section class="today-stations" style="--day-color:${day.color}" aria-label="今日车站" lang="zh-CN">
+      <div class="today-stations-head">
+        <div class="today-stations-title">
+          <svg aria-hidden="true"><use href="#icon-train"></use></svg>
+          <strong>今日车站</strong>
+          <span>${stations.length} 站</span>
+        </div>
+        <small>点开查看出口、电梯与导航</small>
+      </div>
+      <div class="station-strip" id="station-strip" role="list">
+        ${stations.map((st, idx) => `
+          <button
+            type="button"
+            class="station-pill${st.tag === "阴天方案" ? " is-alt" : ""}${activeStationIndex === idx ? " is-active" : ""}"
+            data-station-index="${idx}"
+            data-station-id="${escapeHtml(st.id)}"
+            aria-expanded="${activeStationIndex === idx ? "true" : "false"}"
+          >
+            ${st.tag === "阴天方案" ? '<em class="station-pill-badge">阴天</em>' : ""}
+            <strong>${escapeHtml(st.name)}</strong>
+            <span lang="ja">${escapeHtml(st.jp)}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div id="station-detail-slot" class="station-detail-slot">
+        ${activeStationIndex !== null && stations[activeStationIndex] ? renderStationCardHtml(stations[activeStationIndex], day.color) : ""}
+      </div>
+    </section>
+  `;
+}
+
+function renderDay(day) {
+  const isToday = day.id === todayDayId;
+  return `
+    ${renderTodayModeBar(day)}
     <section class="day-overview" style="--day-color:${day.color}" data-day-number="${String(day.id).padStart(2, "0")}">
-      <div class="day-kicker"><em>DAY ${String(day.id).padStart(2, "0")} · ${day.date}</em><span>${day.weekday}曜日</span></div>
+      <div class="day-kicker">
+        <em>DAY ${String(day.id).padStart(2, "0")} · ${day.date}</em>
+        <span>${day.weekday}曜日</span>
+        ${isToday ? '<strong class="day-kicker-today">今日</strong>' : ""}
+      </div>
       <h2>${escapeHtml(localize("title", day.title))}</h2>
       <p class="day-description" lang="zh-CN">${escapeHtml(day.summary)}</p>
       <div class="day-tags">
@@ -572,41 +801,188 @@ function renderDay(day) {
       </div>
       ${renderHotelCard(day.hotel)}
     </section>
+    ${renderTodayStations(day)}
     <div class="timeline">${renderStops(day)}</div>
+  `;
+}
+
+function buildStationIndexByCity() {
+  const usageMap = new Map();
+  tripDays.forEach((day) => {
+    const dayStations = getDayStations(day);
+    dayStations.forEach((st, idx) => {
+      if (!usageMap.has(st.id)) {
+        usageMap.set(st.id, {
+          station: stationCatalog[st.id] || st,
+          days: [],
+          firstDayId: day.id,
+          firstIndex: idx
+        });
+      }
+      const rec = usageMap.get(st.id);
+      if (!rec.days.includes(day.id)) rec.days.push(day.id);
+    });
+  });
+
+  const groups = new Map();
+  stationCityOrder.forEach((city) => groups.set(city, []));
+  usageMap.forEach((rec) => {
+    const city = rec.station.city || "其他";
+    if (!groups.has(city)) groups.set(city, []);
+    groups.get(city).push(rec);
+  });
+
+  return Array.from(groups.entries()).filter(([, items]) => items.length > 0);
+}
+
+function renderStationIndexSection() {
+  const groups = buildStationIndexByCity();
+  const totalStations = groups.reduce((acc, [, list]) => acc + list.length, 0);
+
+  return `
+    <section class="station-index" aria-label="车站索引" lang="zh-CN">
+      <div class="station-index-head">
+        <div>
+          <p class="eyebrow">STATION INDEX · 全程主要车站</p>
+          <h3>车站索引（${totalStations} 站）</h3>
+        </div>
+        <small>点击直达对应日程并展开车站卡片</small>
+      </div>
+      <div class="station-index-groups">
+        ${groups.map(([city, items]) => `
+          <div class="station-city-group">
+            <h4>${escapeHtml(city)}<span>${items.length}</span></h4>
+            <div class="station-index-grid">
+              ${items.map((item) => `
+                <button
+                  type="button"
+                  class="station-index-chip"
+                  data-jump-station="${escapeHtml(item.station.id)}"
+                  data-jump-day="${item.firstDayId}"
+                >
+                  <span class="station-index-name">
+                    <strong>${escapeHtml(item.station.name)}</strong>
+                    <small lang="ja">${escapeHtml(item.station.jp)}</small>
+                  </span>
+                  <span class="station-index-days">${item.days.map((d) => `D${d}`).join("·")}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </section>
   `;
 }
 
 function renderOverview() {
   const stopCount = tripDays.reduce((count, day) => count + day.stops.length, 0);
+  const stationCount = Object.keys(stationCatalog).length;
   return `
     <section class="trip-summary">
       <p class="eyebrow">THE COMPLETE JOURNEY · 2027.01.18–26</p>
       <h2>九日間、一路向东。</h2>
-      <p lang="zh-CN">从大阪进、东京出，串起大阪、京都、东京与镰仓、河口湖 / 横滨、箱根三个一日游目的地。点击任意一天，查看对应分层路线。</p>
+      <p lang="zh-CN">从大阪进、东京出，串起大阪、京都、东京与镰仓、河口湖 / 横滨、箱根三个一日游目的地。点击任意一天，查看对应分层路线与今日车站。</p>
       <div class="trip-stats">
         <div class="trip-stat"><strong>9</strong><span>日間</span></div>
-        <div class="trip-stat"><strong>6</strong><span>目的地</span></div>
+        <div class="trip-stat"><strong>${stationCount}</strong><span>主要駅</span></div>
         <div class="trip-stat"><strong>${stopCount}</strong><span>スポット</span></div>
       </div>
     </section>
     <div class="overview-list">
-      ${tripDays.map((day) => `
-        <button class="overview-day" data-overview-day="${day.id}" style="--day-color:${day.color}" type="button">
-          <span class="overview-day-number">${String(day.id).padStart(2, "0")}</span>
-          <span>
-            <strong>${escapeHtml(localize("shortTitle", day.shortTitle))}</strong>
-            <small>${day.date} ${day.weekday} · ${escapeHtml(localize("city", day.city))}</small>
-          </span>
-          <svg aria-hidden="true"><use href="#icon-chevron"></use></svg>
-        </button>
-      `).join("")}
+      ${tripDays.map((day) => {
+        const isToday = day.id === todayDayId;
+        return `
+          <button class="overview-day${isToday ? " is-today" : ""}" data-overview-day="${day.id}" style="--day-color:${day.color}" type="button">
+            <span class="overview-day-number">${String(day.id).padStart(2, "0")}</span>
+            <span>
+              <strong>${escapeHtml(localize("shortTitle", day.shortTitle))}${isToday ? ' <em class="overview-today-tag">今日</em>' : ""}</strong>
+              <small>${day.date} ${day.weekday} · ${escapeHtml(localize("city", day.city))}</small>
+            </span>
+            <svg aria-hidden="true"><use href="#icon-chevron"></use></svg>
+          </button>
+        `;
+      }).join("")}
     </div>
+    ${renderStationIndexSection()}
   `;
 }
 
 function setAccentColor(dayId) {
   const day = tripDays.find((item) => item.id === Number(dayId));
   document.documentElement.style.setProperty("--accent", day ? day.color : "#c83e2b");
+}
+
+function updateDrawerHeaderLabels() {
+  const day = tripDays.find((item) => item.id === selectedDay);
+  if (day) {
+    const label = `D${String(day.id).padStart(2, "0")} · ${day.date} ${day.city}`;
+    if (panelHeadingTitle) panelHeadingTitle.textContent = label;
+    if (panelHeadingSub) panelHeadingSub.textContent = day.shortTitle;
+    if (itineraryToggleLabel) itineraryToggleLabel.textContent = `${label} · 旅程手帖`;
+  } else {
+    if (panelHeadingTitle) panelHeadingTitle.textContent = "旅程手帖";
+    if (panelHeadingSub) panelHeadingSub.textContent = "ITINERARY · 2027.01.18–26";
+    if (itineraryToggleLabel) itineraryToggleLabel.textContent = "全日程 · 旅程手帖";
+  }
+  if (itineraryToggleHint) {
+    itineraryToggleHint.textContent = drawerState === "collapsed" ? "上滑或点击展开" : "下滑收起";
+  }
+}
+
+function openStationCard(index, options = {}) {
+  const day = tripDays.find((item) => item.id === selectedDay);
+  if (!day) return;
+  const stations = getDayStations(day);
+  if (index === null || index < 0 || index >= stations.length) {
+    activeStationIndex = null;
+  } else if (!options.forceOpen && activeStationIndex === index) {
+    activeStationIndex = null;
+  } else {
+    activeStationIndex = index;
+  }
+
+  const slot = document.querySelector("#station-detail-slot");
+  if (slot) {
+    slot.innerHTML = activeStationIndex !== null
+      ? renderStationCardHtml(stations[activeStationIndex], day.color)
+      : "";
+  }
+
+  document.querySelectorAll(".station-pill").forEach((pill) => {
+    const isActive = Number(pill.dataset.stationIndex) === activeStationIndex;
+    pill.classList.toggle("is-active", isActive);
+    pill.setAttribute("aria-expanded", String(isActive));
+    if (isActive && options.scrollPill) {
+      pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  });
+
+  if (activeStationIndex !== null && options.scrollCard && slot) {
+    requestAnimationFrame(() => {
+      const stripSection = slot.closest(".today-stations");
+      if (stripSection) {
+        const top = stripSection.getBoundingClientRect().top - itineraryContent.getBoundingClientRect().top + itineraryContent.scrollTop;
+        itineraryContent.scrollTo({ top: Math.max(0, top - 12), behavior: "smooth" });
+      }
+    });
+  }
+}
+
+function jumpToStation(dayId, stationId) {
+  const targetDay = tripDays.find((item) => item.id === Number(dayId));
+  if (!targetDay) return;
+  const stations = getDayStations(targetDay);
+  const idx = stations.findIndex((st) => st.id === stationId);
+  selectDay(targetDay.id, true);
+  if (isMobileViewport()) {
+    setDrawerState("full");
+  } else {
+    setDrawerState("half");
+  }
+  if (idx >= 0) {
+    openStationCard(idx, { forceOpen: true, scrollPill: true, scrollCard: true });
+  }
 }
 
 /* ===========================
@@ -657,10 +1033,31 @@ function stepStopNote(delta) {
 }
 
 /* ===========================
-   DAY SELECTION & MAP SYNC
+   DAY SELECTION, DEEP LINK & MAP SYNC
    =========================== */
-function selectDay(dayId, fit = true) {
+function scrollActiveDayTabIntoView(behavior = "smooth") {
+  const selectedTab = document.querySelector(`.day-tab[data-day="${selectedDay}"]`);
+  if (!selectedTab || !dayTabs) return;
+  if (dayTabs.scrollWidth > dayTabs.clientWidth) {
+    const targetLeft = selectedTab.offsetLeft - (dayTabs.clientWidth - selectedTab.offsetWidth) / 2;
+    dayTabs.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior
+    });
+  }
+}
+
+function syncUrlHash(dayId) {
+  if (!appEntered) return;
+  const targetHash = dayId === "all" ? "#all" : `#day${dayId}`;
+  if (location.hash !== targetHash) {
+    history.replaceState(null, "", `${location.pathname}${location.search}${targetHash}`);
+  }
+}
+
+function selectDay(dayId, fit = true, options = {}) {
   selectedDay = dayId === "all" ? "all" : Number(dayId);
+  activeStationIndex = null;
   closeStopNote();
   journeyApp.classList.toggle("is-day-focus", selectedDay !== "all");
 
@@ -671,17 +1068,14 @@ function selectDay(dayId, fit = true) {
   });
 
   const day = tripDays.find((item) => item.id === selectedDay);
-  const selectedTab = document.querySelector(`.day-tab[data-day="${selectedDay}"]`);
-  if (selectedTab && window.innerWidth <= 900) {
-    dayTabs.scrollTo({
-      left: Math.max(0, selectedTab.offsetLeft - (dayTabs.clientWidth - selectedTab.offsetWidth) / 2),
-      behavior: "smooth"
-    });
-  }
-
   itineraryContent.innerHTML = day ? renderDay(day) : renderOverview();
   itineraryContent.scrollTo({ top: 0, behavior: "instant" });
   setAccentColor(selectedDay);
+  updateDrawerHeaderLabels();
+
+  if (!options.skipHash) syncUrlHash(selectedDay);
+
+  requestAnimationFrame(() => scrollActiveDayTabIntoView(options.instantTabScroll ? "instant" : "smooth"));
 
   if (mapReady) {
     updateMapVisibility();
@@ -690,23 +1084,28 @@ function selectDay(dayId, fit = true) {
 }
 
 function getMapPadding() {
-  const mapWidth = document.querySelector(".map-section").clientWidth;
-  const itineraryOpen = itineraryToggle.getAttribute("aria-expanded") === "true";
+  const mapEl = document.querySelector(".map-section");
+  const mapWidth = mapEl ? mapEl.clientWidth : window.innerWidth;
+  const isDesktop = !isMobileViewport();
+  const itineraryOpen = drawerState !== "collapsed";
   const panelRect = itineraryPanel.getBoundingClientRect();
-  const isDesktop = window.innerWidth > 900;
   const legendOpen = !atlasLegend.classList.contains("is-collapsed");
 
   return {
-    top: isDesktop ? 112 : 112,
-    right: itineraryOpen && isDesktop ? Math.min(panelRect.width + 88, mapWidth * 0.46) : (isDesktop ? 96 : 56),
-    bottom: itineraryOpen && !isDesktop ? Math.min(panelRect.height + 92, window.innerHeight * 0.62) : (isDesktop ? 84 : 96),
+    top: isDesktop ? 112 : 96,
+    right: itineraryOpen && isDesktop ? Math.min(panelRect.width + 88, mapWidth * 0.46) : (isDesktop ? 96 : 44),
+    bottom: itineraryOpen && !isDesktop
+      ? Math.min(panelRect.height + 24, window.innerHeight * 0.6)
+      : (isDesktop ? 84 : 96),
     left: isDesktop && legendOpen ? 256 : (isDesktop ? 56 : 24)
   };
 }
 
 function fitMap(dayId) {
+  if (!mapReady || !map || typeof map.fitBounds !== "function") return;
   const days = dayId === "all" ? tripDays : tripDays.filter((day) => day.id === Number(dayId));
   const coordinates = days.flatMap((day) => day.stops.map((stop) => stop.coords));
+  if (!coordinates.length) return;
   const bounds = coordinates.reduce(
     (box, coords) => box.extend(coords),
     new maplibregl.LngLatBounds(coordinates[0], coordinates[0])
@@ -715,8 +1114,8 @@ function fitMap(dayId) {
 
   map.fitBounds(bounds, {
     padding: getMapPadding(),
-    maxZoom: dayId === "all" ? (mapWidth < 520 ? 5.1 : 7.4) : 12.8,
-    duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 950
+    maxZoom: dayId === "all" ? (mapWidth < 520 ? 5.1 : 7.4) : 12.6,
+    duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 850
   });
 }
 
@@ -748,25 +1147,30 @@ function updateMapVisibility() {
     map.setPaintProperty(`route-${day.id}`, "line-dasharray", isGhost ? [2, 3] : [1, 0]);
   });
 
+  /* Hide stop text labels at full overview zoom to avoid Tokyo/Kyoto overlap; reveal on zoom in */
   if (map.getLayer("trip-stop-labels")) {
     if (selectedDay === "all") {
-      map.setFilter("trip-stop-labels", ["any", ["==", ["get", "overviewFeatured"], 1], [">=", ["zoom"], 9.6]]);
+      map.setFilter("trip-stop-labels", [
+        "any",
+        ["all", ["==", ["get", "overviewFeatured"], 1], [">=", ["zoom"], 8.8]],
+        [">=", ["zoom"], 10.6]
+      ]);
       map.setLayoutProperty("trip-stop-labels", "text-field", [
         "step", ["zoom"],
         ["get", "overviewLabel"],
-        9.6, ["get", "label"]
+        10.6, ["get", "label"]
       ]);
-      map.setLayoutProperty("trip-stop-labels", "text-size", ["interpolate", ["linear"], ["zoom"], 5, 10.5, 9, 11.5, 13, 12.2]);
+      map.setLayoutProperty("trip-stop-labels", "text-size", ["interpolate", ["linear"], ["zoom"], 8.8, 11, 13, 12.5]);
     } else {
-      map.setFilter("trip-stop-labels", ["==", ["get", "dayId"], selectedDay]);
+      map.setFilter("trip-stop-labels", ["all", ["==", ["get", "dayId"], selectedDay], [">=", ["zoom"], 7.6]]);
       map.setLayoutProperty("trip-stop-labels", "text-field", ["get", "label"]);
-      map.setLayoutProperty("trip-stop-labels", "text-size", ["interpolate", ["linear"], ["zoom"], 6, 11, 12, 12.2]);
+      map.setLayoutProperty("trip-stop-labels", "text-size", ["interpolate", ["linear"], ["zoom"], 7.6, 11.2, 12, 12.5]);
     }
   }
 }
 
 function markerScaleAtZoom() {
-  return Math.max(0.86, Math.min(1.14, 1 + (map.getZoom() - 8) * 0.022));
+  return Math.max(0.95, Math.min(1.12, 1 + (map.getZoom() - 8) * 0.02));
 }
 
 function showStop(dayId, stopIndex, flyToStop = true, scrollToCard = false) {
@@ -808,6 +1212,9 @@ function showStop(dayId, stopIndex, flyToStop = true, scrollToCard = false) {
 
 function revealStop(dayId, stopIndex) {
   if (selectedDay !== dayId) selectDay(dayId, false);
+  if (isMobileViewport() && drawerState === "full") {
+    setDrawerState("half");
+  }
   showStop(dayId, stopIndex, true, true);
 }
 
@@ -821,7 +1228,10 @@ async function initializeMap() {
 
   const rawStyle = await styleResponse.json();
   const remoteTiles = "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf";
-  rawStyle.sources.openmaptiles.tiles = [remoteTiles];
+  const initialTiles = navigator.onLine ? remoteTiles : localTiles;
+  if (!navigator.onLine) mapTileMode = "local";
+
+  rawStyle.sources.openmaptiles.tiles = [initialTiles];
   rawStyle.sources.openmaptiles.minzoom = 0;
   rawStyle.sprite = new URL("./assets/map/sprites/ofm", document.baseURI).href;
   rawStyle.glyphs = `${new URL("./assets/map/fonts/", document.baseURI).href}{fontstack}/{range}.pbf`;
@@ -843,7 +1253,6 @@ async function initializeMap() {
     touchPitch: false
   });
 
-  // Intentionally NO ScaleControl (比例尺 removed) and NO bulky default NavigationControl
   map.touchZoomRotate.disableRotation();
 
   const resizeMap = () => {
@@ -859,7 +1268,6 @@ async function initializeMap() {
   resizeMarkers();
   map.on("zoom", resizeMarkers);
 
-  // Dismiss unobtrusive stop card when clicking empty map canvas
   map.on("click", () => {
     if (activeStopRef) closeStopNote();
   });
@@ -880,7 +1288,6 @@ async function initializeMap() {
   function addAtlasAndTripLayers() {
     if (mapReady) return;
 
-    // 1. Color-Layered Journey Regional Zones (inserted below boundary/city labels)
     const labelAnchorLayer = map.getLayer("boundary_3") ? "boundary_3" : undefined;
 
     map.addSource("journey-zones", {
@@ -918,25 +1325,24 @@ async function initializeMap() {
       id: "journey-zone-titles",
       type: "symbol",
       source: "journey-zone-labels",
-      minzoom: 4.5,
+      minzoom: 5.8,
       maxzoom: 10.6,
       layout: {
         "text-field": ["get", "name"],
         "text-font": ["Noto Sans Bold"],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 5, 11, 8, 12.5],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 5.8, 11, 8, 12.5],
         "text-letter-spacing": 0.16,
         "text-allow-overlap": false,
         "text-optional": true
       },
       paint: {
         "text-color": ["get", "color"],
-        "text-opacity": ["interpolate", ["linear"], ["zoom"], 4.5, 0.78, 9.2, 0.62, 10.5, 0],
+        "text-opacity": ["interpolate", ["linear"], ["zoom"], 5.8, 0.72, 9.2, 0.58, 10.5, 0],
         "text-halo-color": "rgba(244, 239, 228, 0.9)",
         "text-halo-width": 1.8
       }
     });
 
-    // 2. Curated Famous Places Micro-Annotations (collision-aware, subtle, artistic)
     map.addSource("famous-landmarks", {
       type: "geojson",
       data: buildFamousLandmarksGeoJSON()
@@ -964,10 +1370,10 @@ async function initializeMap() {
       layout: {
         "text-field": ["get", "label"],
         "text-font": ["case", ["==", ["get", "kind"], "water"], ["literal", ["Noto Sans Italic"]], ["literal", ["Noto Sans Regular"]]],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 5, 9.8, 10, 10.8, 13, 11.5],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 5.5, 9.8, 10, 10.8, 13, 11.5],
         "text-variable-anchor": ["bottom", "top", "left", "right"],
         "text-radial-offset": 0.65,
-        "text-padding": 5,
+        "text-padding": 6,
         "text-allow-overlap": false,
         "text-optional": true,
         "symbol-sort-key": ["case", ["==", ["get", "priority"], 0], 5, ["+", 100, ["get", "priority"]]]
@@ -986,7 +1392,6 @@ async function initializeMap() {
       }
     });
 
-    // 3. Smooth Color-Coded Trip Route Lines
     tripDays.forEach((day) => {
       map.addSource(`route-${day.id}`, { type: "geojson", data: routeFeature(day) });
       map.addLayer({
@@ -1005,7 +1410,6 @@ async function initializeMap() {
       });
     });
 
-    // 4. Unobtrusive, Collision-Aware Representative Stop Captions (no heavy boxes!)
     map.addSource("trip-stops", {
       type: "geojson",
       data: buildStopLabelsGeoJSON()
@@ -1018,10 +1422,10 @@ async function initializeMap() {
       layout: {
         "text-field": ["get", "label"],
         "text-font": ["Noto Sans Bold"],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10.5, 9, 11.5, 13, 12.5],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 13, 12.5],
         "text-variable-anchor": ["right", "left", "top", "bottom"],
-        "text-radial-offset": 1.35,
-        "text-padding": 6,
+        "text-radial-offset": 1.45,
+        "text-padding": 8,
         "text-allow-overlap": false,
         "text-optional": true,
         "symbol-sort-key": ["get", "sortKey"]
@@ -1034,7 +1438,7 @@ async function initializeMap() {
       }
     });
 
-    // 5. Compact Jewel-Like Cartographic Stop Pins
+    /* Accessible 44px hit-area stop markers wrapping compact jewel pin dots */
     tripDays.forEach((day) => {
       day.stops.forEach((stop, stopIndex) => {
         const anchor = document.createElement("div");
@@ -1050,10 +1454,14 @@ async function initializeMap() {
         element.dataset.shortLabel = `${String(day.id).padStart(2, "0")} · ${getStopShortLabel(day.id, stopIndex, stop.name)}`;
         element.setAttribute("aria-label", `${day.id}日目 ${stop.jp}`);
 
+        const dot = document.createElement("span");
+        dot.className = "trip-marker-dot";
+
         const num = document.createElement("span");
         num.className = "trip-marker-num";
         num.textContent = String(stopIndex + 1);
-        element.appendChild(num);
+        dot.appendChild(num);
+        element.appendChild(dot);
 
         element.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -1096,8 +1504,276 @@ async function initializeMap() {
   map.on("style.load", addAtlasAndTripLayers);
   map.on("error", (event) => {
     console.warn("Map resource fallback", event.error);
-    if (mapTileMode === "online") activateLocalTiles();
+    if (mapTileMode === "online") {
+      activateLocalTiles();
+    } else if (!mapReady) {
+      document.querySelector("#map-loading").classList.add("is-hidden");
+    }
   });
+
+  // Safety timeout when offline so loading overlay never traps itinerary reading
+  setTimeout(() => {
+    if (!mapReady && !navigator.onLine) {
+      document.querySelector("#map-loading").classList.add("is-hidden");
+      setDrawerState(isMobileViewport() ? "full" : "half");
+    }
+  }, 3500);
+}
+
+/* ===========================
+   BOTTOM SHEET / ITINERARY DRAWER
+   =========================== */
+function setDrawerState(nextState) {
+  const desktop = !isMobileViewport();
+  const normalized = desktop
+    ? (nextState === "collapsed" ? "collapsed" : "half")
+    : (["collapsed", "half", "full"].includes(nextState) ? nextState : "collapsed");
+
+  drawerState = normalized;
+  const expanded = drawerState !== "collapsed";
+  itineraryOverlay.dataset.drawerState = drawerState;
+  itineraryToggle.setAttribute("aria-expanded", String(expanded));
+  itineraryPanel.hidden = !expanded;
+  journeyApp.classList.toggle("is-itinerary-open", expanded);
+  updateDrawerHeaderLabels();
+
+  requestAnimationFrame(() => {
+    if (map && typeof map.resize === "function") map.resize();
+  });
+}
+
+function toggleItinerary(forceState) {
+  if (typeof forceState === "boolean") {
+    setDrawerState(forceState ? "half" : "collapsed");
+    return;
+  }
+  setDrawerState(drawerState === "collapsed" ? "half" : "collapsed");
+}
+
+function initDrawerGestures() {
+  let startY = 0;
+  let startX = 0;
+  let tracking = false;
+  let fromContent = false;
+
+  const begin = (event, isContent = false) => {
+    if (!isMobileViewport() || event.touches.length !== 1) return;
+    if (isContent && itineraryContent.scrollTop > 2) return;
+    startY = event.touches[0].clientY;
+    startX = event.touches[0].clientX;
+    tracking = true;
+    fromContent = isContent;
+  };
+
+  const finish = (event) => {
+    if (!tracking || !event.changedTouches.length) return;
+    tracking = false;
+    const dy = event.changedTouches[0].clientY - startY;
+    const dx = event.changedTouches[0].clientX - startX;
+    if (Math.abs(dy) < 34 || Math.abs(dy) < Math.abs(dx) * 1.15) return;
+
+    if (fromContent) {
+      if (dy > 52 && itineraryContent.scrollTop <= 2) {
+        if (drawerState === "full") setDrawerState("half");
+        else if (drawerState === "half") setDrawerState("collapsed");
+      }
+      return;
+    }
+
+    if (dy < -34) {
+      if (drawerState === "collapsed") setDrawerState("half");
+      else if (drawerState === "half") setDrawerState("full");
+    } else if (dy > 34) {
+      if (drawerState === "full") setDrawerState("half");
+      else if (drawerState === "half") setDrawerState("collapsed");
+    }
+  };
+
+  [itineraryToggle, drawerHandleArea, panelHeading].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("touchstart", (e) => begin(e, false), { passive: true });
+    el.addEventListener("touchend", finish, { passive: true });
+  });
+
+  if (itineraryContent) {
+    itineraryContent.addEventListener("touchstart", (e) => begin(e, true), { passive: true });
+    itineraryContent.addEventListener("touchend", finish, { passive: true });
+  }
+
+  if (drawerHandleArea) {
+    drawerHandleArea.addEventListener("click", () => {
+      if (!isMobileViewport()) return;
+      setDrawerState(drawerState === "full" ? "half" : "full");
+    });
+    drawerHandleArea.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setDrawerState(drawerState === "full" ? "half" : "full");
+      }
+    });
+  }
+}
+
+/* ===========================
+   CHECKLIST (localStorage)
+   =========================== */
+function loadChecklistState() {
+  try {
+    const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveChecklistState(state) {
+  try {
+    localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function renderChecklist() {
+  const listEl = document.querySelector("#departure-checklist");
+  const progressEl = document.querySelector("#checklist-progress");
+  if (!listEl) return;
+  const state = loadChecklistState();
+  let doneCount = 0;
+
+  listEl.innerHTML = checklistItems.map((item) => {
+    const checked = Boolean(state[item.id]);
+    if (checked) doneCount += 1;
+    return `
+      <li class="${checked ? "is-checked" : ""}">
+        <label>
+          <input type="checkbox" data-checklist-id="${escapeHtml(item.id)}" ${checked ? "checked" : ""} />
+          <span class="check-box" aria-hidden="true"><svg><use href="#icon-check"></use></svg></span>
+          <span class="check-text">${escapeHtml(item.text)}</span>
+        </label>
+      </li>
+    `;
+  }).join("");
+
+  if (progressEl) {
+    progressEl.textContent = `已确认 ${doneCount} / ${checklistItems.length}`;
+  }
+}
+
+/* ===========================
+   ONE-PAGE PRINT / EXPORT SHEET
+   =========================== */
+function buildOnePageSheetMarkup() {
+  const rows = tripDays.map((day) => {
+    const dayStations = getDayStations(day);
+    const regularStations = dayStations.filter((s) => s.tag !== "阴天方案").map((s) => s.name);
+    const altStations = dayStations.filter((s) => s.tag === "阴天方案").map((s) => s.name);
+    const stationText = altStations.length
+      ? `${regularStations.join(" → ")}（阴天：${altStations.join(" → ")}）`
+      : regularStations.join(" → ");
+    const hotelLabel = day.hotel ? `${day.hotel.name}` : day.lodging;
+    const anchorsText = (day.anchors || []).join(" · ");
+
+    return `
+      <tr>
+        <td class="sheet-col-date"><strong>D${day.id}</strong><span>${escapeHtml(day.date)} ${escapeHtml(day.weekday)}</span></td>
+        <td class="sheet-col-city">${escapeHtml(day.city)}</td>
+        <td class="sheet-col-stations">${escapeHtml(stationText)}</td>
+        <td class="sheet-col-lodging">${escapeHtml(hotelLabel)}</td>
+        <td class="sheet-col-anchors">${escapeHtml(anchorsText)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const hotelFoot = Object.values(window.TRIP_DATA.hotels || {}).map((h) => `
+    <div class="sheet-hotel-line">
+      <strong>${escapeHtml(h.name)}</strong>（${escapeHtml(h.nights)}）· ${escapeHtml(h.address)} · ${escapeHtml(h.phone)}
+    </div>
+  `).join("");
+
+  return `
+    <div class="onepage-sheet">
+      <header class="sheet-header">
+        <div>
+          <h1>冬、東へ。｜日本九天行程一页纸简洁版</h1>
+          <p>2027.01.18 — 01.26 · 大阪进 · 东京出 · 去程 CA857（11:40→15:00）· 回程 CA930（15:00→17:35）</p>
+        </div>
+        <span class="sheet-badge">JPT 2027 · 9D8N</span>
+      </header>
+      <table class="sheet-table">
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>城市</th>
+            <th>主要车站</th>
+            <th>住宿</th>
+            <th>锚点时间</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <footer class="sheet-footer">
+        <div class="sheet-hotels">${hotelFoot}</div>
+        <p class="sheet-footnote">说明：页面交通约价与步行分钟仅供参考，请以铁路/巴士官方及现场时刻为准。</p>
+      </footer>
+    </div>
+  `;
+}
+
+function populatePrintSheet() {
+  const html = buildOnePageSheetMarkup();
+  if (printPreview) printPreview.innerHTML = html;
+  if (printSheetRoot) printSheetRoot.innerHTML = html;
+}
+
+function openPrintDialog() {
+  populatePrintSheet();
+  if (notesDialog.open) notesDialog.close();
+  printDialog.showModal();
+}
+
+function downloadOnePageHtml() {
+  const sheetHtml = buildOnePageSheetMarkup();
+  const fullDoc = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JPT 2027 · 九天行程一页纸简洁版</title>
+<style>
+  @page { size: A4 landscape; margin: 9mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; color: #16232e; background: #fff; font-size: 12px; line-height: 1.45; }
+  .onepage-sheet { max-width: 1060px; margin: 0 auto; }
+  .sheet-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #16232e; padding-bottom: 8px; margin-bottom: 10px; gap: 12px; }
+  .sheet-header h1 { margin: 0; font-size: 18px; }
+  .sheet-header p { margin: 3px 0 0; font-size: 11px; color: #4a5a66; }
+  .sheet-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid #16232e; border-radius: 999px; white-space: nowrap; }
+  .sheet-table { width: 100%; border-collapse: collapse; }
+  .sheet-table th, .sheet-table td { border: 1px solid #cbd3d9; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .sheet-table th { background: #f2ece0; font-size: 11.5px; white-space: nowrap; }
+  .sheet-col-date { white-space: nowrap; width: 78px; }
+  .sheet-col-date strong { display: inline-block; margin-right: 4px; color: #c83e2b; }
+  .sheet-col-city { white-space: nowrap; width: 90px; font-weight: 600; }
+  .sheet-col-lodging { width: 180px; }
+  .sheet-footer { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #aab4bc; font-size: 11px; color: #364552; }
+  .sheet-hotel-line { margin-bottom: 3px; }
+  .sheet-footnote { margin: 5px 0 0; color: #64717a; font-size: 10.5px; }
+</style>
+</head>
+<body>${sheetHtml}</body>
+</html>`;
+
+  const blob = new Blob([fullDoc], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "JPT-2027-九天行程一页纸.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /* ===========================
@@ -1114,6 +1790,20 @@ document.addEventListener("click", (event) => {
     selectDay(overviewDay.dataset.overviewDay);
     return;
   }
+  const stationPill = event.target.closest("[data-station-index]");
+  if (stationPill) {
+    openStationCard(Number(stationPill.dataset.stationIndex), { scrollPill: true });
+    return;
+  }
+  if (event.target.closest("[data-station-close]")) {
+    openStationCard(null);
+    return;
+  }
+  const jumpStationBtn = event.target.closest("[data-jump-station]");
+  if (jumpStationBtn) {
+    jumpToStation(Number(jumpStationBtn.dataset.jumpDay), jumpStationBtn.dataset.jumpStation);
+    return;
+  }
   const stopButton = event.target.closest("[data-stop-day]");
   if (stopButton) {
     revealStop(Number(stopButton.dataset.stopDay), Number(stopButton.dataset.stopIndex));
@@ -1124,6 +1814,23 @@ document.addEventListener("click", (event) => {
     flyToRegion(regionButton.dataset.region);
   }
 });
+
+document.addEventListener("change", (event) => {
+  const checkbox = event.target.closest("[data-checklist-id]");
+  if (!checkbox) return;
+  const state = loadChecklistState();
+  state[checkbox.dataset.checklistId] = checkbox.checked;
+  saveChecklistState(state);
+  renderChecklist();
+});
+
+const checklistResetBtn = document.querySelector("#checklist-reset");
+if (checklistResetBtn) {
+  checklistResetBtn.addEventListener("click", () => {
+    saveChecklistState({});
+    renderChecklist();
+  });
+}
 
 function setLegendExpanded(expanded) {
   atlasLegendToggle.setAttribute("aria-expanded", String(expanded));
@@ -1136,26 +1843,41 @@ atlasLegendToggle.addEventListener("click", () => {
   setLegendExpanded(expanded);
 });
 
-// Start legend collapsed on mobile viewports for spacious map reading
-if (window.innerWidth <= 900) {
+if (isMobileViewport()) {
   setLegendExpanded(false);
 }
 
-function enterJourney() {
-  if (appEntered) return;
-  appEntered = true;
-  document.querySelector("#welcome").hidden = true;
-  journeyApp.hidden = false;
-  document.body.classList.add("journey-open");
-  history.replaceState(null, "", `${location.pathname}${location.search}#journey`);
-  if (mapReady) {
-    map.resize();
-    fitMap(selectedDay);
-  } else if (!map) {
-    map = true;
-    initializeMap().catch(showMapError);
+window.addEventListener("resize", () => {
+  const nowMobile = isMobileViewport();
+  if (nowMobile !== wasMobileViewport) {
+    wasMobileViewport = nowMobile;
+    if (nowMobile) {
+      setLegendExpanded(false);
+    } else if (drawerState === "full") {
+      setDrawerState("half");
+    }
   }
-  window.scrollTo({ top: 0, behavior: "instant" });
+});
+
+function enterJourney(options = {}) {
+  if (!appEntered) {
+    appEntered = true;
+    document.querySelector("#welcome").hidden = true;
+    journeyApp.hidden = false;
+    document.body.classList.add("journey-open");
+    if (!options.skipHash) {
+      syncUrlHash(selectedDay);
+    }
+    if (mapReady) {
+      map.resize();
+      fitMap(selectedDay);
+    } else if (!map) {
+      map = true;
+      initializeMap().catch(showMapError);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => scrollActiveDayTabIntoView("instant"));
+  }
 }
 
 function showWelcome() {
@@ -1199,6 +1921,21 @@ welcomePoster.addEventListener("keydown", (event) => {
   }
 });
 
+/* Allow swiping up or scrolling down on the poster cover to enter the map */
+let heroTouchY = 0;
+welcomePoster.addEventListener("touchstart", (event) => {
+  if (event.touches.length === 1) heroTouchY = event.touches[0].clientY;
+}, { passive: true });
+welcomePoster.addEventListener("touchend", (event) => {
+  if (!appEntered && event.changedTouches.length === 1) {
+    const dy = event.changedTouches[0].clientY - heroTouchY;
+    if (dy < -48) enterJourney();
+  }
+}, { passive: true });
+welcomePoster.addEventListener("wheel", (event) => {
+  if (!appEntered && event.deltaY > 24) enterJourney();
+}, { passive: true });
+
 /* Sync bottom colophon city chips with poster SVG route nodes */
 document.querySelectorAll(".city-chip").forEach((chip) => {
   const node = document.querySelector(`.poster-node[data-node="${chip.dataset.city}"]`);
@@ -1207,21 +1944,17 @@ document.querySelectorAll(".city-chip").forEach((chip) => {
   chip.addEventListener("mouseleave", () => node.classList.remove("is-highlighted"));
 });
 
-/* Sync responsive portrait SVG viewBox so mobile frames the FULL Sun + Mt. Fuji + Tokyo Tower + Shinkansen cleanly */
+/* Sync responsive portrait SVG viewBox so mobile frames Sun + Mt. Fuji + Tokyo Tower + Shinkansen cleanly */
 (function syncPosterFraming() {
   const svg = document.querySelector(".poster-svg");
   if (!svg) return;
   function updateViewBox() {
     const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
     if (aspect < 0.72) {
-      // Portrait smartphone: frame FULL vermilion sun + FULL crystalline Mt. Fuji + Tokyo Tower + Shinkansen + sea waves
-      // with open radiant sapphire sky above for the title!
       svg.setAttribute("viewBox", "670 -310 720 1320");
     } else if (aspect < 1.15) {
-      // Tablet / square portrait
       svg.setAttribute("viewBox", "320 -110 1120 1050");
     } else {
-      // Desktop widescreen master panorama
       svg.setAttribute("viewBox", "0 0 1600 900");
     }
   }
@@ -1309,6 +2042,7 @@ document.querySelectorAll(".city-chip").forEach((chip) => {
   });
   requestAnimationFrame(drawFrame);
 })();
+
 document.querySelector(".explore-link").addEventListener("click", (event) => {
   event.stopPropagation();
   enterJourney();
@@ -1339,49 +2073,133 @@ stopNoteClose.addEventListener("click", closeStopNote);
 stopNotePrev.addEventListener("click", () => stepStopNote(-1));
 stopNoteNext.addEventListener("click", () => stepStopNote(1));
 
-function toggleItinerary(forceState) {
-  const expanded = typeof forceState === "boolean"
-    ? forceState
-    : itineraryToggle.getAttribute("aria-expanded") !== "true";
-  itineraryToggle.setAttribute("aria-expanded", String(expanded));
-  itineraryPanel.hidden = !expanded;
-  journeyApp.classList.toggle("is-itinerary-open", expanded);
-  requestAnimationFrame(() => {
-    if (map && typeof map.resize === "function") map.resize();
+itineraryToggle.addEventListener("click", () => toggleItinerary());
+itineraryClose.addEventListener("click", () => setDrawerState("collapsed"));
+
+document.querySelector("#open-notes").addEventListener("click", () => {
+  renderChecklist();
+  notesDialog.showModal();
+});
+document.querySelector("#close-notes").addEventListener("click", () => notesDialog.close());
+
+function bindDialogBackdropClose(dialog) {
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+        dialog.close();
+      }
+    }
   });
 }
+bindDialogBackdropClose(notesDialog);
+bindDialogBackdropClose(printDialog);
 
-itineraryToggle.addEventListener("click", () => toggleItinerary());
-itineraryClose.addEventListener("click", () => toggleItinerary(false));
-
-document.querySelector("#open-notes").addEventListener("click", () => notesDialog.showModal());
-document.querySelector("#close-notes").addEventListener("click", () => notesDialog.close());
-notesDialog.addEventListener("click", (event) => {
-  if (event.target === notesDialog) {
-    const rect = notesDialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
-      notesDialog.close();
-    }
-  }
+["#open-print-sheet", "#panel-print-btn", "#notes-open-print"].forEach((sel) => {
+  const btn = document.querySelector(sel);
+  if (btn) btn.addEventListener("click", openPrintDialog);
 });
+const closePrintBtn = document.querySelector("#close-print");
+if (closePrintBtn) closePrintBtn.addEventListener("click", () => printDialog.close());
+const triggerPrintBtn = document.querySelector("#btn-trigger-print");
+if (triggerPrintBtn) {
+  triggerPrintBtn.addEventListener("click", () => {
+    populatePrintSheet();
+    printDialog.close();
+    requestAnimationFrame(() => window.print());
+  });
+}
+const downloadSheetBtn = document.querySelector("#btn-download-sheet");
+if (downloadSheetBtn) downloadSheetBtn.addEventListener("click", downloadOnePageHtml);
+
+window.addEventListener("beforeprint", populatePrintSheet);
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (activeStopRef) {
       closeStopNote();
-    } else if (itineraryToggle.getAttribute("aria-expanded") === "true") {
-      toggleItinerary(false);
+    } else if (drawerState !== "collapsed") {
+      setDrawerState("collapsed");
     }
   }
 });
 
+/* Hash deep linking (#day1..#day9, #all, #journey) */
+function parseRouteHash(hashString) {
+  const raw = (hashString || "").trim().toLowerCase();
+  const dayMatch = raw.match(/^#day([1-9])$/);
+  if (dayMatch) {
+    return { enter: true, dayId: Number(dayMatch[1]), openDrawer: true };
+  }
+  if (raw === "#journey" || raw === "#all") {
+    return { enter: true, dayId: "all", openDrawer: false };
+  }
+  return { enter: false, dayId: "all", openDrawer: false };
+}
+
+function applyHashRoute(hashString) {
+  const parsed = parseRouteHash(hashString);
+  if (parsed.enter) {
+    selectDay(parsed.dayId, true, { skipHash: true, instantTabScroll: true });
+    enterJourney({ skipHash: true });
+    if (parsed.openDrawer) {
+      setDrawerState("half");
+    }
+  } else if (appEntered) {
+    showWelcome();
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  applyHashRoute(location.hash);
+});
+
+/* Offline banner & Service Worker registration */
+function syncOnlineStatus() {
+  if (!offlineBanner) return;
+  offlineBanner.hidden = navigator.onLine;
+}
+window.addEventListener("online", syncOnlineStatus);
+window.addEventListener("offline", syncOnlineStatus);
+syncOnlineStatus();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("Service Worker registration skipped:", err);
+    });
+  });
+}
+
+/* Initial Boot */
+initDrawerGestures();
 renderDayTabs();
-selectDay("all", false);
-if (location.hash === "#journey") enterJourney();
+renderChecklist();
+populatePrintSheet();
+
+const initialRoute = parseRouteHash(location.hash);
+if (initialRoute.enter) {
+  selectDay(initialRoute.dayId, false, { skipHash: true, instantTabScroll: true });
+  enterJourney({ skipHash: true });
+  if (initialRoute.openDrawer) setDrawerState("half");
+} else if (todayDayId !== null) {
+  selectDay(todayDayId, false, { skipHash: true, instantTabScroll: true });
+  enterJourney();
+  setDrawerState("half");
+} else {
+  selectDay("all", false, { skipHash: true });
+}
 
 function showMapError(error) {
   console.error("Map initialization failed", error);
   map = null;
-  document.querySelector("#map-loading").innerHTML =
-    "<strong>地図を読み込めませんでした</strong><span>通信状態を確認し、ページを再読込みしてください</span>";
+  const loader = document.querySelector("#map-loading");
+  if (!navigator.onLine) {
+    loader.classList.add("is-hidden");
+    if (offlineBanner) offlineBanner.hidden = false;
+    setDrawerState(isMobileViewport() ? "full" : "half");
+    return;
+  }
+  loader.innerHTML =
+    "<strong>地図を読み込めませんでした</strong><span>通信状態を確認し、ページを再読込みしてください（旅程手帖はそのまま閲覧できます）</span>";
 }

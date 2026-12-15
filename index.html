@@ -11,7 +11,7 @@
     <link rel="preload" href="./assets/fonts/anthropic-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/biz-udpmincho-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/biz-udpmincho-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261214hotel1" />
+    <link rel="stylesheet" href="./styles.css?v=20261215v2" />
   </head>
   <body>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,6 +30,13 @@
       <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.68A2 2 0 0 1 22 16.92Z"/></symbol>
+      <symbol id="icon-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+      <symbol id="icon-navigation" viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8-8-2Z"/></symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="icon-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2m0 10v2m0-8v2"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
       <symbol id="icon-github" viewBox="0 0 24 24"><path d="M15 22v-4c.1-1-.4-2-1-2.5 3 0 6-1.5 6-6a4.6 4.6 0 0 0-1.3-3.5A4.2 4.2 0 0 0 18.6 2S17.5 1.7 15 3.8a11 11 0 0 0-6 0C6.5 1.7 5.4 2 5.4 2a4.2 4.2 0 0 0-.1 4A4.6 4.6 0 0 0 4 9.5c0 4.5 3 6 6 6-.6.5-1 1.3-1 2.5v4"/><path d="M9 18c-3 .9-3-1.5-4-2"/></symbol>
     </svg>
 
@@ -45,6 +52,10 @@
         <span class="header-season">18 JAN — 26 JAN 2027 · 2名</span>
       </p>
       <div class="header-actions">
+        <button class="text-button text-button-compact" id="open-print-sheet" type="button" title="九天行程一页纸简洁版打印 / 导出" aria-label="打印或导出简洁行程">
+          <svg aria-hidden="true"><use href="#icon-print"></use></svg>
+          <span>一页导出</span>
+        </button>
         <button class="text-button" id="open-notes" type="button">
           <span>旅の前に</span>
           <svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg>
@@ -2218,10 +2229,16 @@
             <span class="city-chip" data-city="kawaguchiko">河口湖</span><i></i>
             <span class="city-chip" data-city="hakone">箱根</span>
           </div>
-          <button class="explore-link" type="button" aria-label="全画面の旅程を開く">
-            <span>开启旅程地图</span>
-            <svg aria-hidden="true"><use href="#icon-arrow"></use></svg>
-          </button>
+          <div class="hero-cta-wrap">
+            <button class="explore-link" type="button" aria-label="全画面の旅程を開く">
+              <span>开启旅程地图</span>
+              <svg aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+            <div class="hero-enter-hint" aria-hidden="true">
+              <span>下滑或点击进入旅程</span>
+              <svg><use href="#icon-chevron-down"></use></svg>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2242,7 +2259,8 @@
           <div class="atlas-legend" id="atlas-legend">
             <button class="atlas-legend-toggle" id="atlas-legend-toggle" type="button" aria-expanded="true" aria-controls="atlas-legend-body">
               <svg aria-hidden="true"><use href="#icon-layers"></use></svg>
-              <span>分层色标</span>
+              <span class="legend-label-full">分层色标</span>
+              <span class="legend-label-short">图例</span>
               <span class="legend-dot-strip" aria-hidden="true">
                 <i style="background:#d4654a"></i>
                 <i style="background:#6d6a96"></i>
@@ -2322,30 +2340,46 @@
             </div>
           </aside>
 
+          <div class="offline-banner" id="offline-banner" role="status" hidden>
+            <span>离线模式 · 行程文字与车站指引可正常浏览</span>
+          </div>
+
           <div class="map-loading" id="map-loading">
             <span class="loading-spinner"></span>
             <span>分层地図を読み込んでいます</span>
           </div>
         </section>
 
-        <!-- Bottom-Right Collapsible Itinerary Drawer -->
-        <div class="itinerary-overlay">
+        <!-- Bottom-Right Collapsible Itinerary Drawer (Mobile Bottom Sheet) -->
+        <div class="itinerary-overlay" id="itinerary-overlay" data-drawer-state="collapsed">
           <aside class="itinerary-panel" id="itinerary-panel" aria-label="日別の旅程詳細" hidden>
-            <div class="panel-heading">
+            <div class="drawer-handle-area" id="drawer-handle-area" role="button" tabindex="0" aria-label="上下滑动或点击切换手帖高度">
+              <span class="drawer-handle-pill" aria-hidden="true"></span>
+            </div>
+            <div class="panel-heading" id="panel-heading">
               <div>
-                <span>旅程手帖</span>
-                <small>ITINERARY · 2027.01.18–26</small>
+                <span id="panel-heading-title">旅程手帖</span>
+                <small id="panel-heading-sub">ITINERARY · 2027.01.18–26</small>
               </div>
-              <button class="panel-close-btn" id="itinerary-close" type="button" aria-label="旅程手帖を閉じる">
-                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
-              </button>
+              <div class="panel-heading-actions">
+                <button class="panel-action-btn" id="panel-print-btn" type="button" title="一页纸打印/导出" aria-label="一页纸打印/导出">
+                  <svg aria-hidden="true"><use href="#icon-print"></use></svg>
+                </button>
+                <button class="panel-close-btn" id="itinerary-close" type="button" aria-label="旅程手帖を閉じる">
+                  <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+                </button>
+              </div>
             </div>
             <div id="itinerary-content" class="itinerary-content"></div>
           </aside>
           <button class="itinerary-toggle" id="itinerary-toggle" aria-controls="itinerary-panel" aria-expanded="false" type="button">
-            <svg aria-hidden="true"><use href="#icon-notebook"></use></svg>
-            <span>旅程手帖</span>
-            <svg class="itinerary-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+            <span class="mobile-peek-pill" aria-hidden="true"></span>
+            <span class="itinerary-toggle-main">
+              <svg aria-hidden="true"><use href="#icon-notebook"></use></svg>
+              <span id="itinerary-toggle-label">旅程手帖</span>
+              <small class="itinerary-toggle-hint" id="itinerary-toggle-hint">上滑或点击展开</small>
+              <svg class="itinerary-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+            </span>
           </button>
         </div>
       </div>
@@ -2367,26 +2401,52 @@
         <div><span>STAY / VISA</span><strong>酒店已订 · 签证办理中</strong></div>
       </div>
       <div class="notes-list">
+        <article class="checklist-article">
+          <span>00</span>
+          <div>
+            <div class="checklist-head">
+              <h3>出发前待办清单</h3>
+              <div class="checklist-meta">
+                <span id="checklist-progress" class="checklist-progress">0 / 9</span>
+                <button type="button" id="checklist-reset" class="checklist-reset-btn">重置</button>
+              </div>
+            </div>
+            <p lang="zh-CN" class="checklist-desc">勾选状态自动保存在本机浏览器中，断网时同样可随时核对。</p>
+            <ul id="departure-checklist" class="departure-checklist" lang="zh-CN"></ul>
+          </div>
+        </article>
         <article>
           <span>01</span>
           <div>
             <h3>签证与住宿</h3>
             <p lang="zh-CN">签证办理中，预计 2026-12-23 前后出签；大阪、京都、东京三段住宿已全部预订。</p>
-            <div class="hotel-summary-list" lang="zh-CN">
+            <div class="hotel-summary-list" id="notes-hotel-list" lang="zh-CN">
               <div class="hotel-summary-item">
                 <div class="hotel-summary-head"><strong>大阪 · Sanctuary Residence 難波日本橋</strong><small>1/18–1/20 · 2晚</small></div>
                 <span>〒556-0004 大阪市浪速区日本橋西2-6-8 · 惠美须町站步行约 5 分钟、南海难波站步行约 10 分钟</span>
                 <span>15:00 后入住 · 1/20 10:00 前退房</span>
+                <div class="hotel-summary-actions">
+                  <a href="tel:+817093342372"><svg aria-hidden="true"><use href="#icon-phone"></use></svg>+81 70-9334-2372</a>
+                  <a href="https://www.google.com/maps/search/?api=1&query=Sanctuary+Residence+%E9%9B%A3%E6%B3%A2%E6%97%A5%E6%9C%AC%E6%A9%8B+%E5%A4%A7%E9%98%AA%E5%B8%82%E6%B5%AA%E9%80%9F%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B%E8%A5%BF2-6-8" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="#icon-navigation"></use></svg>Google Maps 导航</a>
+                </div>
               </div>
               <div class="hotel-summary-item">
                 <div class="hotel-summary-head"><strong>京都 · ＆zen.京都祇園</strong><small>1/20–1/22 · 2晚</small></div>
                 <span>京都市東山区新門前通大和大路東入三丁目梅本町250 · 祇园四条站 7 号出口步行约 8 分钟</span>
                 <span>15:00 后自助入住（客人登记已完成、扫码入住）· 1/22 11:00 前退房 · 可寄存行李</span>
+                <div class="hotel-summary-actions">
+                  <a href="tel:+818084956614"><svg aria-hidden="true"><use href="#icon-phone"></use></svg>+81 80-8495-6614</a>
+                  <a href="https://www.google.com/maps/search/?api=1&query=%EF%BC%86zen.%E4%BA%AC%E9%83%BD%E7%A5%87%E5%9C%92+%E4%BA%AC%E9%83%BD%E5%B8%82%E6%9D%B1%E5%B1%B1%E5%8C%BA%E6%A2%85%E6%9C%AC%E7%94%BA250" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="#icon-navigation"></use></svg>Google Maps 导航</a>
+                </div>
               </div>
               <div class="hotel-summary-item">
                 <div class="hotel-summary-head"><strong>东京 · SkyHotel Kikukawa 302号房</strong><small>1/22–1/26 · 4晚</small></div>
                 <span>〒130-0024 東京都墨田区菊川2-9-11 · 都营新宿线菊川站 A1 出口步行约 2 分钟（行李走带电梯的 A3 出口）</span>
                 <span>16:00 后入住 · 1/26 10:00 前退房</span>
+                <div class="hotel-summary-actions">
+                  <span class="hotel-phone-note">无公开前台电话（以预订平台消息为准）</span>
+                  <a href="https://www.google.com/maps/search/?api=1&query=SkyHotel+Kikukawa+%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A2%A8%E7%94%B0%E5%8C%BA%E8%8F%8A%E5%B7%9D2-9-11" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="#icon-navigation"></use></svg>Google Maps 导航</a>
+                </div>
               </div>
             </div>
           </div>
@@ -2414,15 +2474,50 @@
         </article>
       </div>
       <div class="official-links">
-        <a href="https://www.smart-ex.jp/" target="_blank" rel="noreferrer">SmartEX 新幹線予約<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.odakyu.jp/" target="_blank" rel="noreferrer">小田急电铁・箱根<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.nankai.co.jp/" target="_blank" rel="noreferrer">南海电铁<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
-        <a href="https://www.jreast.co.jp/" target="_blank" rel="noreferrer">JR 东日本<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://smart-ex.jp/" target="_blank" rel="noreferrer">SmartEX 新幹線・特大荷物席<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.highwaybus.com/" target="_blank" rel="noreferrer">Highwaybus 河口湖高速巴士<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.eki-net.com/en/jreast-train-reservation/" target="_blank" rel="noreferrer">JR-EAST 富士回游预约<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.emot-tickets.jp/" target="_blank" rel="noreferrer">EMot 箱根周游券 / 特急券<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.romancecar.jp/" target="_blank" rel="noreferrer">小田急浪漫特快预约<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a href="https://www.nankai.co.jp/" target="_blank" rel="noreferrer">南海电铁官网<svg aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+      </div>
+      <div class="dialog-export-bar">
+        <button type="button" id="notes-open-print" class="export-sheet-cta">
+          <svg aria-hidden="true"><use href="#icon-print"></use></svg>
+          <span>打开九天一页纸简洁版（打印 / 导出）</span>
+        </button>
       </div>
     </dialog>
 
+    <dialog id="print-dialog" class="notes-dialog print-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">ONE-PAGE SHEET · 九天行程一页纸</p>
+          <h2>简洁便携版</h2>
+        </div>
+        <button id="close-print" class="icon-button" type="button" aria-label="閉じる">
+          <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <p class="print-dialog-hint" lang="zh-CN">仅保留日期、城市、主要车站、住宿与锚点时间，适合打印成单张 A4 随身携带或离线保存。</p>
+      <div class="print-dialog-actions">
+        <button type="button" id="btn-trigger-print" class="export-sheet-cta">
+          <svg aria-hidden="true"><use href="#icon-print"></use></svg>
+          <span>打印 / 存为 PDF</span>
+        </button>
+        <button type="button" id="btn-download-sheet" class="export-sheet-secondary">
+          <svg aria-hidden="true"><use href="#icon-download"></use></svg>
+          <span>导出独立一页 HTML</span>
+        </button>
+      </div>
+      <div id="print-preview" class="print-preview" lang="zh-CN"></div>
+    </dialog>
+
+    <!-- Dedicated One-Page Print Container (visible only in @media print) -->
+    <section id="print-sheet-root" class="print-sheet-root" aria-hidden="true"></section>
+
     <script src="./assets/maplibre-gl.min.js"></script>
-    <script src="./data.js?v=20261214hotel1"></script>
-    <script src="./app.js?v=20261214hotel1"></script>
+    <script src="./data.js?v=20261215v2"></script>
+    <script src="./app.js?v=20261215v2"></script>
   </body>
 </html>
